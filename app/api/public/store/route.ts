@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import type { PublicStorePayload } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  await ensureStoreLoaded();
   const store = getStore();
   const nowMs = Date.now();
   const activePromos = (store.promoCodes || [])

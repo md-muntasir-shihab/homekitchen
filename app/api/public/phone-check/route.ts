@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import { BD_PHONE_REGEX, type PhoneRiskResponse } from '@/lib/types';
 import { normalizeBdPhone } from '@/lib/numerals';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const { searchParams } = new URL(req.url);
   const phone = normalizeBdPhone(searchParams.get('phone') || '');
 

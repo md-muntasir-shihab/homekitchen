@@ -1,10 +1,11 @@
 import StorefrontClient from '@/components/storefront/StorefrontClient';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import type { PublicStorePayload } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-export default function HomePage() {
+export default async function HomePage() {
+  await ensureStoreLoaded();
   const store = getStore();
   const initialData: PublicStorePayload = {
     brand: store.brand,

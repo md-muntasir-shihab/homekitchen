@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { requireRiderSession } from '@/lib/server/guards';
-import { getStore, persistStore } from '@/lib/server/store';
+import { getStore, persistStore, ensureStoreLoaded } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
         updatedAt: nowIso,
         sharing: false,
       };
-      persistStore('rider_location_stopped');
+      await persistStore('rider_location_stopped');
       return NextResponse.json({ liveLocation: rider.liveLocation });
     }
 
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
       sharing: true,
     };
 
-    persistStore('rider_location_updated');
+    await persistStore('rider_location_updated');
     return NextResponse.json({ liveLocation: rider.liveLocation });
   } catch {
     return NextResponse.json({ error: 'Unable to update live location.' }, { status: 500 });

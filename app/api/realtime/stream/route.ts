@@ -1,10 +1,11 @@
 import { subscribeRealtime } from '@/lib/server/realtime';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const encoder = new TextEncoder();
   const initialVersion = getStore().version;
 

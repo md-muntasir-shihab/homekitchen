@@ -5,6 +5,7 @@ import {
   persistStore,
   pushNotification,
   pushRiderActivity,
+  ensureStoreLoaded,
 } from '@/lib/server/store';
 import { parseBanglaInt } from '@/lib/numerals';
 
@@ -24,6 +25,7 @@ function toDhakaDateStr(iso: string): string {
 }
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
@@ -119,6 +121,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
@@ -177,7 +180,7 @@ export async function POST(req: Request) {
         });
       }
 
-      persistStore('rider_delivered');
+      await persistStore('rider_delivered');
       return NextResponse.json({ order });
     }
 
@@ -236,7 +239,7 @@ export async function POST(req: Request) {
         targetId: order.id,
       });
 
-      persistStore(action === 'mark_returned' ? 'rider_returned' : 'rider_unreachable');
+      await persistStore(action === 'mark_returned' ? 'rider_returned' : 'rider_unreachable');
       return NextResponse.json({ order });
     }
 

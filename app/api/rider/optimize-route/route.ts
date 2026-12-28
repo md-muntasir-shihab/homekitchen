@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireRiderSession } from '@/lib/server/guards';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,6 +71,7 @@ async function callComputeRoutes(
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireRiderSession(req);
   if (!auth.ok) return auth.response;
 

@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/server/auth';
-import { getStore, persistStore, pushNotification } from '@/lib/server/store';
+import { getStore, persistStore, pushNotification, ensureStoreLoaded } from '@/lib/server/store';
 import { normalizeBdPhone } from '@/lib/numerals';
 import { BD_PHONE_REGEX } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   try {
     const ip = getClientIp(req);
     const rl = checkRateLimit(`cancel:${ip}`, 15, 60_000);
@@ -114,7 +115,7 @@ export async function POST(req: Request) {
       targetId: order.id,
     });
 
-    persistStore('order_cancelled');
+    await persistStore('order_cancelled');
 
     return NextResponse.json({
       ok: true,

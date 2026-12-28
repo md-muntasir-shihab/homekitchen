@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getStore, persistStore, pushNotification } from '@/lib/server/store';
+import { getStore, persistStore, pushNotification, ensureStoreLoaded } from '@/lib/server/store';
 import { BD_PHONE_REGEX } from '@/lib/types';
 import { normalizeBdPhone } from '@/lib/numerals';
 
@@ -9,6 +9,7 @@ export async function POST(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  await ensureStoreLoaded();
   try {
     const { id } = await context.params;
     const body = await req.json();
@@ -93,7 +94,7 @@ export async function POST(
       targetId: order.id,
     });
 
-    persistStore('order_cancelled');
+    await persistStore('order_cancelled');
     return NextResponse.json({ order });
   } catch (error) {
     console.error('Order cancel failed:', error);

@@ -7,6 +7,7 @@ import {
   persistStore,
   pushNotification,
   type CartSelectionInput,
+  ensureStoreLoaded,
 } from '@/lib/server/store';
 import { BD_PHONE_REGEX, type MfsProvider, type OrderRecord } from '@/lib/types';
 import { normalizeBdPhone, parseBanglaInt } from '@/lib/numerals';
@@ -14,6 +15,7 @@ import { normalizeBdPhone, parseBanglaInt } from '@/lib/numerals';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   try {
     const body = await req.json();
     const slotId = String(body.slotId || '').trim();
@@ -142,7 +144,7 @@ export async function POST(req: Request) {
           targetTab: 'orders',
           targetId: prevTrx.orderId,
         });
-        persistStore('suspicious_trx');
+        await persistStore('suspicious_trx');
         return NextResponse.json(
           {
             error: `Transaction ID "${mfsTrxId}" was already used on an earlier order. Duplicate TrxIDs are rejected automatically.`,
@@ -308,7 +310,7 @@ export async function POST(req: Request) {
       targetId: orderId,
     });
 
-    persistStore('order_created');
+    await persistStore('order_created');
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import OrderTrackClient from '@/components/track/OrderTrackClient';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,7 @@ export default async function TrackOrderPage({
   searchParams: Promise<{ phone?: string; token?: string; orderId?: string }>;
 }) {
   const sp = await searchParams;
+  await ensureStoreLoaded();
   const store = getStore();
   const mapsApiKey =
     process.env.VITE_GOOGLE_MAPS_API_KEY ||
