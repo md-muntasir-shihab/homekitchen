@@ -28,6 +28,7 @@ import {
   type PublicStorePayload,
 } from '@/lib/types';
 import BrandLogo from '@/components/ui/BrandLogo';
+import { useLiveSync } from '@/hooks/useLiveSync';
 import MapsQuotaBanner from '@/components/maps/MapsQuotaBanner';
 import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 import { LAST_ORDER_STORAGE_KEY } from '@/components/track/OrderTrackClient';
@@ -203,28 +204,16 @@ export default function StorefrontClient({
     };
   }, []);
 
-  // Subscribe to SSE updates so live admin menu/category/slot/hero/logo changes sync seamlessly
-  useEffect(() => {
-    let es: EventSource | null = null;
-    try {
-      es = new EventSource('/api/realtime/stream');
-      es.onmessage = (evt) => {
-        try {
-          const parsed = JSON.parse(evt.data);
-          if (parsed?.type && parsed.type !== 'connected') {
-            void refreshStore();
-          }
-        } catch {
-          // Ignore malformed keepalive frames
-        }
-      };
-    } catch {
-      // SSE optional
-    }
-    return () => {
-      if (es) es.close();
-    };
+  const handleLiveStoreSync = useCallback(() => {
+    void refreshStore();
   }, [refreshStore]);
+
+  // Dual-mode live sync: Supabase Realtime on Vercel, SSE in local dev, plus smart visibility polling
+  useLiveSync({
+    enabled: true,
+    onUpdate: handleLiveStoreSync,
+    pollIntervalMs: 25_000,
+  });
 
   const syncedCart = useMemo(
     () => getSyncedCart(store.menuItems),

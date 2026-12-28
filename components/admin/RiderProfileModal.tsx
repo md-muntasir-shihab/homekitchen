@@ -441,13 +441,20 @@ export default function RiderProfileModal({
                     Reset Password (Optional)
                   </label>
                   <input
-                    type="text"
+                    type="password"
+                    minLength={8}
                     disabled={!canManage}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Leave blank to keep current"
+                    placeholder="Min 8 chars, letters + numbers"
+                    autoComplete="new-password"
                     className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
                   />
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    {lang === 'bn'
+                      ? 'ফাঁকা রাখলে আগের পাসওয়ার্ডই থাকবে। নতুন দিলে কমপক্ষে ৮ অক্ষর (অক্ষর + সংখ্যা) দিন।'
+                      : 'Leave blank to keep current. Resets invalidate active rider sessions (8+ chars, letters & numbers).'}
+                  </p>
                 </div>
               </div>
 

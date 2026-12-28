@@ -285,16 +285,18 @@ export const VERCEL_ENV_EXAMPLE = `# ===========================================
 # GHOROA (ঘরোয়া) — Vercel Production .env.example
 # ============================================================================
 
-# Supabase PostgreSQL + Realtime + Storage
+# Supabase JSONB Store + Realtime Signal + Storage Bucket
 NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
 NEXT_PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
 SUPABASE_SERVICE_ROLE_KEY="your-supabase-service-role-key"
+SUPABASE_STORAGE_BUCKET="ghoroa-media"
 
-# Upstash Redis (Edge Cache, Atomic Capacity & TrxID Locks, Rate Limiting)
-UPSTASH_REDIS_REST_URL="https://your-db.upstash.io"
-UPSTASH_REDIS_REST_TOKEN="your-upstash-rest-token"
+# Google Maps Platform (Maps JS API + Server Routes API v2)
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="your-referrer-restricted-browser-maps-key"
+GOOGLE_MAPS_API_KEY="your-server-only-routes-api-key"
 
-# Server-Side Auth & Session Security (Never prefix with NEXT_PUBLIC_)
+# Server-Side Auth, Session & Cron Security (Never prefix with NEXT_PUBLIC_)
 GHOROA_SESSION_SECRET="replace-with-64-char-hex-secret"
 GHOROA_OWNER_PASSWORD="replace-with-strong-owner-password"
+CRON_SECRET="replace-with-random-cron-secret"
 `;

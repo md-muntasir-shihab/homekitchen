@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { ADMIN_COPY } from '@/lib/admin-i18n';
+import { useLiveSync } from '@/hooks/useLiveSync';
 import {
   getNotificationPermission,
   isNotificationSupported,
@@ -169,29 +170,16 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
     }
   }, []);
 
-  // Subscribe to SSE live events while signed in
-  useEffect(() => {
-    if (!token) return;
-    let es: EventSource | null = null;
-    try {
-      es = new EventSource('/api/realtime/stream');
-      es.onmessage = (evt) => {
-        try {
-          const parsed = JSON.parse(evt.data);
-          if (parsed?.type && parsed.type !== 'connected') {
-            void fetchState(token);
-          }
-        } catch {
-          // Ignore malformed event
-        }
-      };
-    } catch {
-      // EventSource unavailable
-    }
-    return () => {
-      if (es) es.close();
-    };
+  const handleLiveAdminSync = useCallback(() => {
+    if (token) void fetchState(token);
   }, [token, fetchState]);
+
+  // Dual-mode live sync: Supabase Realtime on Vercel, SSE in local dev, plus smart visibility polling
+  useLiveSync({
+    enabled: Boolean(token),
+    onUpdate: handleLiveAdminSync,
+    pollIntervalMs: 15_000,
+  });
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,6 +207,22 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
     }
   };
 
+  const handleSignOut = async () => {
+    const activeToken = token;
+    setToken(null);
+    setUser(null);
+    setState(null);
+    if (!activeToken) return;
+    try {
+      await fetch('/api/admin/auth', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${activeToken}` },
+      });
+    } catch {
+      // Clear local session regardless of transient network errors
+    }
+  };
+
   const runAction: AdminActionRunner = async (action, payload, successMessage) => {
     if (!token) return false;
     setBusy(true);
@@ -231,6 +235,12 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
         },
         body: JSON.stringify({ action, payload }),
       });
+      if (res.status === 401) {
+        setToken(null);
+        setUser(null);
+        setState(null);
+        return false;
+      }
       const data = await res.json();
       if (!res.ok) {
         showToast('err', data.error || 'Action failed.');
@@ -431,11 +441,7 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
           </Link>
           <button
             type="button"
-            onClick={() => {
-              setToken(null);
-              setUser(null);
-              setState(null);
-            }}
+            onClick={() => void handleSignOut()}
             className="min-h-[40px] px-3 py-2 rounded-xl text-slate-600 hover:bg-red-50 hover:text-red-700 font-medium inline-flex items-center gap-2 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -515,11 +521,7 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  setToken(null);
-                  setUser(null);
-                  setState(null);
-                }}
+                onClick={() => void handleSignOut()}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-red-50 text-red-700 font-semibold flex items-center gap-2 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />

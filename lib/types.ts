@@ -405,6 +405,10 @@ export interface RiderAccount {
   username: string;
   passwordHash?: string;
   active: boolean;
+  sessionVersion?: number;
+  failedLoginAttempts?: number;
+  lockedUntilIso?: string;
+  passwordUpdatedAt?: string;
   commissionPerDelivery: number;
   shiftBonus: number;
   assignedZoneCodes: string[];
@@ -422,6 +426,10 @@ export interface StaffUser {
   role: StaffRole;
   passwordHash?: string;
   active: boolean;
+  sessionVersion?: number;
+  failedLoginAttempts?: number;
+  lockedUntilIso?: string;
+  passwordUpdatedAt?: string;
   createdAt: string;
 }
 

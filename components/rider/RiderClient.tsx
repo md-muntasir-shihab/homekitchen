@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { banglaToEnglishDigits, formatTaka, parseBanglaInt } from '@/lib/numerals';
 import { getLocalDateStr } from '@/lib/admin-i18n';
+import { useLiveSync } from '@/hooks/useLiveSync';
 import {
   DELIVERY_RETURN_REASONS,
   type OrderRecord,
@@ -231,6 +232,13 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) {
+          setSharingLiveGps(false);
+          setToken(null);
+          setData(null);
+          setRouteData(null);
+          return;
+        }
         if (res.ok) {
           const json = await res.json();
           if (json.liveLocation?.updatedAt) {
@@ -492,28 +500,15 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
     };
   }, [token, activeOrderSignature, originLat, originLng, travelMode]);
 
-  useEffect(() => {
-    if (!token) return;
-    let es: EventSource | null = null;
-    try {
-      es = new EventSource('/api/realtime/stream');
-      es.onmessage = (evt) => {
-        try {
-          const parsed = JSON.parse(evt.data);
-          if (parsed?.type && parsed.type !== 'connected') {
-            void fetchOrders(token);
-          }
-        } catch {
-          // Ignore
-        }
-      };
-    } catch {
-      // Ignore
-    }
-    return () => {
-      if (es) es.close();
-    };
+  const handleLiveRiderSync = useCallback(() => {
+    if (token) void fetchOrders(token);
   }, [token, fetchOrders]);
+
+  useLiveSync({
+    enabled: Boolean(token),
+    onUpdate: handleLiveRiderSync,
+    pollIntervalMs: 15_000,
+  });
 
   const handleUseMyGps = () => {
     setRouteError(null);
@@ -607,6 +602,23 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
     }
   };
 
+  const handleSignOut = async () => {
+    const activeToken = token;
+    setSharingLiveGps(false);
+    setToken(null);
+    setData(null);
+    setRouteData(null);
+    if (!activeToken) return;
+    try {
+      await fetch('/api/rider/auth', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${activeToken}` },
+      });
+    } catch {
+      // Always clear local session even if request fails
+    }
+  };
+
   const handleMarkDelivered = async (order: OrderRecord) => {
     if (!token) return;
     setBusyId(order.id);
@@ -625,6 +637,13 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           cashCollected: cashVal,
         }),
       });
+      if (res.status === 401) {
+        setSharingLiveGps(false);
+        setToken(null);
+        setData(null);
+        setRouteData(null);
+        return;
+      }
       if (res.ok) {
         setMessage(`${order.boxToken} marked delivered (Cash ${formatTaka(cashVal)}).`);
         lastRouteKeyRef.current = '';
@@ -654,6 +673,13 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           note: returnNote.trim(),
         }),
       });
+      if (res.status === 401) {
+        setSharingLiveGps(false);
+        setToken(null);
+        setData(null);
+        setRouteData(null);
+        return;
+      }
       if (res.ok) {
         setMessage(
           `${returnTarget.boxToken} marked ${
@@ -842,12 +868,7 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setSharingLiveGps(false);
-              setToken(null);
-              setData(null);
-              setRouteData(null);
-            }}
+            onClick={() => void handleSignOut()}
             aria-label="Sign out"
             className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-red-50 flex items-center justify-center text-slate-600 hover:text-red-600 cursor-pointer"
           >

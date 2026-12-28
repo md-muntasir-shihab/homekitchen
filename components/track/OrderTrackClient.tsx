@@ -28,6 +28,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { useLiveSync } from '@/hooks/useLiveSync';
 import { COPY, type Lang } from '@/lib/i18n';
 import {
   calculateLinearUnitPrice,
@@ -123,6 +124,13 @@ interface RecentOrderBrief {
   placedAt: string;
 }
 
+interface MaskedOrderSummary {
+  boxTokenMasked: string;
+  orderStatus: OrderStatus;
+  totalAmount: number;
+  placedAt: string;
+}
+
 type TrackResponse = PublicOrderTrackPayload & {
   recentOrders?: RecentOrderBrief[];
 };
@@ -190,6 +198,7 @@ export default function OrderTrackClient({
   const [activeOrderId, setActiveOrderId] = useState(initialOrderId);
 
   const [data, setData] = useState<TrackResponse | null>(null);
+  const [summaryList, setSummaryList] = useState<MaskedOrderSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadingPng, setDownloadingPng] = useState(false);
@@ -292,9 +301,24 @@ export default function OrderTrackClient({
         });
         const json = await res.json();
         if (!res.ok) {
-          if (!silent) setError(json.error || 'Order not found.');
+          if (res.status === 401 && json?.requiresToken && Array.isArray(json.summaryList)) {
+            setData(null);
+            setSummaryList(json.summaryList as MaskedOrderSummary[]);
+            if (!silent) {
+              setError(
+                lang === 'bn'
+                  ? 'নিরাপত্তার জন্য মোবাইল নাম্বারের সাথে আপনার বক্স টোকেন (যেমন H-01) অথবা Order ID দিন।'
+                  : json.error ||
+                      'Enter your Box Token (e.g. H-01) or Order ID with your mobile number to view full details.'
+              );
+            }
+          } else {
+            setSummaryList([]);
+            if (!silent) setError(json.error || 'Order not found.');
+          }
           return;
         }
+        setSummaryList([]);
         const nextOrder = (json as TrackResponse).order;
         const prevStatus = prevStatusRef.current[nextOrder.id];
         prevStatusRef.current[nextOrder.id] = nextOrder.orderStatus;
@@ -380,9 +404,21 @@ export default function OrderTrackClient({
         if (!res.ok) {
           setPhoneInput(cleanPhone);
           setTokenInput(targetToken);
-          setError(json.error || 'Order not found.');
+          if (res.status === 401 && json?.requiresToken && Array.isArray(json.summaryList)) {
+            setSummaryList(json.summaryList as MaskedOrderSummary[]);
+            setError(
+              lang === 'bn'
+                ? 'নিরাপত্তার জন্য মোবাইল নাম্বারের সাথে আপনার বক্স টোকেন (যেমন H-01) অথবা Order ID দিন।'
+                : json.error ||
+                    'Enter your Box Token (e.g. H-01) or Order ID with your mobile number to view full details.'
+            );
+          } else {
+            setSummaryList([]);
+            setError(json.error || 'Order not found.');
+          }
           return;
         }
+        setSummaryList([]);
         prevStatusRef.current[json.order.id] = json.order.orderStatus;
         setData(json as TrackResponse);
         setActiveOrderId(json.order.id);
@@ -399,39 +435,22 @@ export default function OrderTrackClient({
     };
   }, [initialPhone, initialToken, initialOrderId]);
 
-  // Live SSE + 10s fallback polling for real-time status & rider live GPS updates
-  useEffect(() => {
-    if (!data?.order.id || !data?.order.customerPhone) return;
-    const phone = data.order.customerPhone;
-    const orderId = data.order.id;
-    const token = data.order.boxToken;
+  const trackedPhone = data?.order.customerPhone || '';
+  const trackedOrderId = data?.order.id || '';
+  const trackedBoxToken = data?.order.boxToken || '';
 
-    let es: EventSource | null = null;
-    try {
-      es = new EventSource('/api/realtime/stream');
-      es.onmessage = (evt) => {
-        try {
-          const parsed = JSON.parse(evt.data);
-          if (parsed?.type && parsed.type !== 'connected') {
-            void fetchOrder(phone, token, orderId, true);
-          }
-        } catch {
-          // Ignore
-        }
-      };
-    } catch {
-      // Ignore
+  const handleLiveTrackSync = useCallback(() => {
+    if (trackedPhone && trackedOrderId) {
+      void fetchOrder(trackedPhone, trackedBoxToken, trackedOrderId, true);
     }
+  }, [trackedPhone, trackedBoxToken, trackedOrderId, fetchOrder]);
 
-    const pollId = window.setInterval(() => {
-      void fetchOrder(phone, token, orderId, true);
-    }, 10_000);
-
-    return () => {
-      if (es) es.close();
-      window.clearInterval(pollId);
-    };
-  }, [data?.order.id, data?.order.customerPhone, data?.order.boxToken, fetchOrder]);
+  // Dual-mode live sync: Supabase Realtime on Vercel, SSE in local dev, plus 10s visibility-aware polling
+  useLiveSync({
+    enabled: Boolean(trackedPhone && trackedOrderId),
+    onUpdate: handleLiveTrackSync,
+    pollIntervalMs: 10_000,
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -720,8 +739,8 @@ export default function OrderTrackClient({
                 }`}
               >
                 {lang === 'bn'
-                  ? 'অর্ডারের মোবাইল নাম্বার দিয়ে যেকোনো মুহূর্তে রান্নাঘরের আপডেট, রাইডারের লাইভ লোকেশন, ফোন নাম্বার ও PNG ইনভয়েস দেখুন।'
-                  : 'Enter your order mobile number to view kitchen progress, rider phone & live GPS map, and save your PNG receipt.'}
+                  ? 'নিরাপদে অর্ডারের স্ট্যাটাস, রাইডারের লাইভ লোকেশন ও PNG ইনভয়েস দেখতে মোবাইল নাম্বারের সাথে বক্স টোকেন (যেমন H-01) অথবা Order ID দিন।'
+                  : 'Enter your order mobile number plus Box Token (e.g. H-01) or Order ID to view kitchen progress, live GPS map, and your PNG receipt.'}
               </p>
             </div>
 
@@ -771,7 +790,7 @@ export default function OrderTrackClient({
                   type="text"
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder={lang === 'bn' ? 'টোকেন (#H-01 ঐচ্ছিক)' : 'Token (optional)'}
+                  placeholder={lang === 'bn' ? 'টোকেন (যেমন H-01) / Order ID' : 'Box Token (H-01) / Order ID'}
                   className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm font-mono border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
                 />
               </div>
@@ -798,6 +817,42 @@ export default function OrderTrackClient({
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
                 <span>{error}</span>
+              </div>
+            )}
+
+            {summaryList.length > 0 && (
+              <div className="pt-2 border-t border-slate-200/70 space-y-2">
+                <p
+                  className={`text-xs font-semibold text-slate-700 ${
+                    lang === 'bn' ? 'font-bn' : ''
+                  }`}
+                >
+                  {lang === 'bn'
+                    ? `এই নাম্বারে ${englishToBanglaDigits(summaryList.length)}টি অর্ডার পাওয়া গেছে (সম্পূর্ণ বিবরণ দেখতে বক্স টোকেন দিন):`
+                    : `${summaryList.length} order(s) found for this phone (enter Box Token for full details):`}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {summaryList.map((item, idx) => (
+                    <div
+                      key={`${item.boxTokenMasked}-${item.placedAt}-${idx}`}
+                      className="px-3 py-2 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="font-mono font-bold text-slate-800">
+                        {item.boxTokenMasked}
+                      </span>
+                      <span className="text-slate-600 font-medium">
+                        {STATUS_NOTIF_LABEL[item.orderStatus]
+                          ? lang === 'bn'
+                            ? STATUS_NOTIF_LABEL[item.orderStatus].bn
+                            : STATUS_NOTIF_LABEL[item.orderStatus].en
+                          : item.orderStatus}
+                      </span>
+                      <span className="font-mono font-semibold text-amber-800">
+                        {formatTaka(item.totalAmount, lang)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

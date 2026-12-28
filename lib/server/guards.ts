@@ -5,13 +5,13 @@ import {
   type RiderSession,
   type StaffSession,
 } from './auth';
-import { getStore } from './store';
+import { loadStore } from './store';
 import type { StaffRole, StoreState } from '@/lib/types';
 
-export function requireStaffSession(
+export async function requireStaffSession(
   req: Request,
   allowedRoles?: StaffRole[]
-): { ok: true; session: StaffSession } | { ok: false; response: NextResponse } {
+): Promise<{ ok: true; session: StaffSession } | { ok: false; response: NextResponse }> {
   const token = extractBearerToken(req);
   if (!token) {
     return {
@@ -26,12 +26,22 @@ export function requireStaffSession(
       response: NextResponse.json({ error: 'Invalid or expired staff session.' }, { status: 401 }),
     };
   }
-  const store = getStore();
+  const store = await loadStore();
   const user = store.staffUsers.find((u) => u.id === session.userId && u.active);
   if (!user) {
     return {
       ok: false,
       response: NextResponse.json({ error: 'Staff account is inactive.' }, { status: 403 }),
+    };
+  }
+  const currentSv = typeof user.sessionVersion === 'number' ? user.sessionVersion : 0;
+  if (session.sv !== currentSv) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Session was revoked or expired. Please sign in again.' },
+        { status: 401 }
+      ),
     };
   }
   if (allowedRoles && !allowedRoles.includes(user.role)) {
@@ -43,12 +53,12 @@ export function requireStaffSession(
       ),
     };
   }
-  return { ok: true, session: { ...session, role: user.role, name: user.name } };
+  return { ok: true, session: { ...session, role: user.role, name: user.name, sv: currentSv } };
 }
 
-export function requireRiderSession(
+export async function requireRiderSession(
   req: Request
-): { ok: true; session: RiderSession } | { ok: false; response: NextResponse } {
+): Promise<{ ok: true; session: RiderSession } | { ok: false; response: NextResponse }> {
   const token = extractBearerToken(req);
   if (!token) {
     return {
@@ -63,7 +73,7 @@ export function requireRiderSession(
       response: NextResponse.json({ error: 'Invalid or expired rider session.' }, { status: 401 }),
     };
   }
-  const store = getStore();
+  const store = await loadStore();
   const rider = store.riders.find((r) => r.id === session.riderId && r.active);
   if (!rider) {
     return {
@@ -71,7 +81,17 @@ export function requireRiderSession(
       response: NextResponse.json({ error: 'Rider account is inactive.' }, { status: 403 }),
     };
   }
-  return { ok: true, session: { ...session, name: rider.name } };
+  const currentSv = typeof rider.sessionVersion === 'number' ? rider.sessionVersion : 0;
+  if (session.sv !== currentSv) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Session was revoked or expired. Please sign in again.' },
+        { status: 401 }
+      ),
+    };
+  }
+  return { ok: true, session: { ...session, name: rider.name, sv: currentSv } };
 }
 
 export function sanitizeStoreForAdmin(store: StoreState) {

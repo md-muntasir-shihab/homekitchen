@@ -95,7 +95,7 @@ export default function DailyAccountsTab({
   const [riderName, setRiderName] = useState('');
   const [riderPhone, setRiderPhone] = useState('');
   const [riderUsername, setRiderUsername] = useState('');
-  const [riderPassword, setRiderPassword] = useState('1234');
+  const [riderPassword, setRiderPassword] = useState('');
   const [riderComm, setRiderComm] = useState('20');
   const [riderBonus, setRiderBonus] = useState('80');
   const [riderZones, setRiderZones] = useState<string[]>(['H', 'I']);
@@ -517,7 +517,7 @@ export default function DailyAccountsTab({
         name: riderName.trim(),
         phone: riderPhone.trim(),
         username: riderUsername.trim().toLowerCase(),
-        password: riderPassword.trim() || '1234',
+        password: riderPassword.trim(),
         commissionPerDelivery: Number(riderComm) || 20,
         shiftBonus: Number(riderBonus) || 80,
         assignedZoneCodes: riderZones.length > 0 ? riderZones : ['H'],
@@ -529,6 +529,7 @@ export default function DailyAccountsTab({
       setRiderName('');
       setRiderPhone('');
       setRiderUsername('');
+      setRiderPassword('');
     }
   };
 
@@ -1676,9 +1677,13 @@ export default function DailyAccountsTab({
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Password *</label>
                   <input
-                    type="text"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    placeholder="Min 8 chars"
                     value={riderPassword}
                     onChange={(e) => setRiderPassword(e.target.value)}
                     className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
@@ -1703,6 +1708,11 @@ export default function DailyAccountsTab({
                   />
                 </div>
               </div>
+              <p className="text-[10px] text-slate-500 -mt-1.5">
+                {lang === 'bn'
+                  ? 'নিরাপত্তার জন্য কমপক্ষে ৮ অক্ষর (অক্ষর + সংখ্যা) দিন।'
+                  : 'Password must be at least 8 characters with both letters and numbers.'}
+              </p>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Assigned Zones</label>
                 <div className="flex flex-wrap gap-1.5">
