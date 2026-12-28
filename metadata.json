@@ -1,0 +1,6 @@
+{
+  "name": "ঘরোয়া — Homemade Meal Pre-Order & Dispatch",
+  "description": "White-label homemade meal pre-order, kitchen production, rider dispatch, and daily profit accounting platform preloaded for Khulna University (KU).",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

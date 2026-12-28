@@ -1,0 +1,2540 @@
+{
+  "brand": {
+    "brandName": "ঘরোয়া",
+    "brandNameEn": "Ghoroa",
+    "tagline": "Fresh homemade campus meals cooked near KU Main Gate",
+    "logoUrl": "/icon.svg",
+    "accentColor": "#B45309",
+    "helpline": "01711-004422",
+    "announcement": "দুপুরের খাবারের অর্ডার চলছে — ৩+ বক্স অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি",
+    "campusName": "Khulna University (KU) — All Area",
+    "baseLat": 22.8022,
+    "baseLng": 89.534,
+    "hero": {
+      "eyebrow": "Khulna University Homemade Kitchen",
+      "headline": "Fresh home-cooked meals, served warm to your door",
+      "headlineBn": "খাঁটি ঘরোয়া রান্না — প্রতিদিন তাজা ও উষ্ণ পরিবেশন",
+      "subheadline": "Cooked fresh every morning near KU Main Gate with clean spices and zero shortcuts. Pick your rice, curry, dal, and bhorta separately in the exact portion you want.",
+      "ctaLabel": "Explore Today’s Menu",
+      "secondaryCtaLabel": "",
+      "imageUrl": "/images/hero_bangladeshi_feast.jpg",
+      "highlightNote": "Free delivery on 3+ meal boxes · Cooked fresh in small daily batches",
+      "eyebrowBn": "খুলনা বিশ্ববিদ্যালয় হোমমেড কিচেন",
+      "subheadlineBn": "খুলনা বিশ্ববিদ্যালয় মেইন গেটের কাছে প্রতিদিন সকালে তাজা বাজার ও ঘরোয়া মসলায় রান্না করা হয়। ভাত, পোলাও, মাংস, মাছ, ডাল ও ভর্তা প্রতিটি পদ আলাদাভাবে নিজের পছন্দমতো পরিমাণে অর্ডার করুন।",
+      "ctaLabelBn": "আজকের মেনু দেখুন",
+      "highlightNoteBn": "৩+ আইটেমে ফ্রি ডেলিভারি · গরম ফয়েল প্যাকে পরিবেশন"
+    },
+    "mfsAccounts": [
+      {
+        "provider": "bkash",
+        "label": "bKash",
+        "number": "01711889900",
+        "accountType": "Personal",
+        "active": true
+      },
+      {
+        "provider": "nagad",
+        "label": "Nagad",
+        "number": "01819445566",
+        "accountType": "Personal",
+        "active": true
+      },
+      {
+        "provider": "rocket",
+        "label": "Rocket",
+        "number": "017118899004",
+        "accountType": "Personal",
+        "active": true
+      }
+    ],
+    "advancePolicy": {
+      "mode": "threshold_fixed",
+      "thresholdAmount": 300,
+      "fixedAdvance": 50,
+      "percentAdvance": 25
+    },
+    "updatedAt": "2026-12-27T16:29:07.957Z",
+    "announcementEn": "Lunch pre-orders are open — Free delivery on 3+ meal packs",
+    "story": {
+      "eyebrowEn": "Our Kitchen Story",
+      "eyebrowBn": "আমাদের গল্প",
+      "headlineEn": "Born from a simple promise: honest home-cooked meals away from home",
+      "headlineBn": "বাড়ির বাইরে থেকেও মায়ের হাতের খাঁটি ঘরোয়া স্বাদ — এটাই আমাদের শুরু",
+      "subtitleEn": "Started right beside Khulna University Main Gate so students and families never have to settle for oily hotel food or stale reheated curries.",
+      "subtitleBn": "খুলনা বিশ্ববিদ্যালয় মেইন গেটের পাশেই আমাদের ছোট্ট ঘরোয়া রান্নাঘরের যাত্রা — যাতে মেস, হল কিংবা বাসার সবাই প্রতিদিন কম তেলে তাজা ও স্বাস্থ্যসম্মত ঘরের খাবার খেতে পারে।",
+      "imageUrl": "/images/hero_bangladeshi_feast.jpg",
+      "paragraphsEn": [
+        "Every morning at 6:00 AM, our kitchen team visits the local Khulna fresh bazaar to hand-pick river Rui, tender beef, Sonali chicken, crisp vegetables, and clean Miniket rice. Nothing is frozen overnight or reused from previous shifts.",
+        "Unlike commercial restaurants that cook massive cauldrons with heavy oil and artificial color, Ghoroa cooks strictly in pre-ordered daily batches. Because we know exact portions ahead of cutoff time, every plate arrives steaming warm with zero food waste.",
+        "Our 0.5-step portion ordering was designed specifically for students — whether you want half a plate of rice with two pieces of beef, or a light dal-bhorta dinner before exams, you pay fairly for the exact portion on your plate."
+      ],
+      "paragraphsBn": [
+        "প্রতিদিন ভোর ৬টায় আমাদের কিচেন টিম খুলনার স্থানীয় কাঁচাবাজার থেকে তাজা নদীর রুই, মানসম্মত গরুর মাংস, সোনালি মুরগি, দেশি সবজি ও বাছাইকৃত মিনিকেট চাল সংগ্রহ করে। আগের বেলার কোনো বাসি খাবার বা ফ্রিজে রাখা তরকারি কখনো পরিবেশন করা হয় না।",
+        "সাধারণ হোটেলের মতো অতিরিক্ত তেল, টেস্টিং সল্ট বা কৃত্রিম রঙ দিয়ে নয় — ঘরোয়া রান্না হয় একদম নির্দিষ্ট প্রি-অর্ডার ব্যাচে। অর্ডার কাট-অফের পর প্রতিটি পদ টাটকা রান্না হয়ে ফুড-গ্রেড ফয়েল প্যাকে গরম অবস্থায় পৌঁছে দেওয়া হয়।",
+        "শিক্ষার্থীদের বাজেট ও ক্ষুধার কথা ভেবেই আমাদের ০.৫-স্টেপ অর্ডারিং ব্যবস্থা — কেউ আধা প্লেট ভাত আর ১.৫ পিস মাংস চাইলে, কিংবা পরীক্ষার রাতে হালকা ডাল-ভর্তা চাইলে, ঠিক যতটুকু খাবেন ঠিক ততটুকুরই ন্যায্য দাম দেবেন।"
+      ],
+      "highlights": [
+        {
+          "titleEn": "Daily Fresh Bazaar",
+          "titleBn": "প্রতিদিন সকালের তাজা বাজার",
+          "descriptionEn": "Fresh fish, meat, and clean vegetables sourced each morning before cooking begins.",
+          "descriptionBn": "রান্নার আগেই প্রতিদিন সকালে বাছাইকৃত তাজা মাছ, মাংস ও শাকসবজি সংগ্রহ করা হয়।"
+        },
+        {
+          "titleEn": "Zero Tasting Salt & Light Oil",
+          "titleBn": "কম তেল ও খাঁটি ঘরোয়া মসলা",
+          "descriptionEn": "Hand-ground spices, measured soybean & mustard oil, safe for everyday student meals.",
+          "descriptionBn": "কোনো টেস্টিং সল্ট বা কৃত্রিম রঙ ছাড়াই প্রতিদিনের খাওয়ার উপযোগী হালকা ও স্বাস্থ্যকর রান্না।"
+        },
+        {
+          "titleEn": "Strict Batch Timing",
+          "titleBn": "সময়মতো ব্যাচ ডেলিভারি",
+          "descriptionEn": "Lunch and Dinner batches close on schedule so meals reach your hall or mess steaming hot.",
+          "descriptionBn": "দুপুর ও রাতের আলাদা অর্ডার টাইম থাকায় খাবার রান্না শেষে গরম অবস্থাতেই পৌঁছে যায়।"
+        }
+      ],
+      "kitchenNoteEn": "Kitchen Location: Beside KU Main Gate, Gollamari, Khulna · Visitors welcome by appointment.",
+      "kitchenNoteBn": "কিচেন লোকেশন: খুলনা বিশ্ববিদ্যালয় মেইন গেট সংলগ্ন, গল্লামারী, খুলনা।",
+      "founderSignoffEn": "Team Ghoroa Kitchen",
+      "founderSignoffBn": "টিম ঘরোয়া কিচেন"
+    }
+  },
+  "zones": [
+    {
+      "id": "zone-h",
+      "code": "H",
+      "name": "KU Residential Halls",
+      "nameBn": "খুলনা বিশ্ববিদ্যালয় হল এরিয়া",
+      "deliveryFee": 15,
+      "freeDeliveryMinBoxes": 3,
+      "active": true,
+      "sampleLat": 22.8014,
+      "sampleLng": 89.5329
+    },
+    {
+      "id": "zone-i",
+      "code": "I",
+      "name": "Islam Nagar Mess Road",
+      "nameBn": "ইসলাম নগর মেস রোড",
+      "deliveryFee": 20,
+      "freeDeliveryMinBoxes": 3,
+      "active": true,
+      "sampleLat": 22.8058,
+      "sampleLng": 89.5378
+    },
+    {
+      "id": "zone-g",
+      "code": "G",
+      "name": "Gollamari & Moyur Bridge",
+      "nameBn": "গল্লামারী ও ময়ূর ব্রিজ",
+      "deliveryFee": 20,
+      "freeDeliveryMinBoxes": 3,
+      "active": true,
+      "sampleLat": 22.8042,
+      "sampleLng": 89.5418
+    },
+    {
+      "id": "zone-n",
+      "code": "N",
+      "name": "Nirala & Sher-e-Bangla Rd",
+      "nameBn": "নিরালা ও শের-ই-বাংলা রোড",
+      "deliveryFee": 25,
+      "freeDeliveryMinBoxes": 3,
+      "active": true,
+      "sampleLat": 22.8096,
+      "sampleLng": 89.5494
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot-lunch",
+      "title": "Today's Lunch",
+      "titleBn": "দুপুরের খাবার",
+      "mealType": "lunch",
+      "status": "open",
+      "cutoffIso": "2026-12-28T17:59:00.000Z",
+      "deliveryWindow": "1:15 PM – 2:15 PM",
+      "maxCapacity": 40,
+      "bookedPlates": 16,
+      "zoneCounters": {
+        "H": 3,
+        "I": 3,
+        "G": 2,
+        "N": 1
+      },
+      "deliveryStartTime": "13:15",
+      "deliveryEndTime": "14:15",
+      "closedByCutoff": false
+    },
+    {
+      "id": "slot-dinner",
+      "title": "Tonight's Dinner",
+      "titleBn": "রাতের খাবার",
+      "mealType": "dinner",
+      "status": "closed",
+      "cutoffIso": "2026-12-27T23:49:07.957Z",
+      "deliveryWindow": "8:15 PM – 9:30 PM",
+      "maxCapacity": 35,
+      "bookedPlates": 0,
+      "zoneCounters": {
+        "H": 1,
+        "I": 1,
+        "G": 0,
+        "N": 0
+      },
+      "deliveryStartTime": "20:15",
+      "deliveryEndTime": "21:30",
+      "closedByCutoff": true,
+      "cutoffExpiredAt": "2026-12-28T03:24:39.410Z"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "item-rice",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Steamed Miniket Rice",
+      "nameBn": "সাদা মিনিকেট ভাত",
+      "description": "Fluffy, aromatic steamed Miniket rice cooked fresh for every batch and packed steaming hot.",
+      "descriptionBn": "প্রতি বেলায় তাজা রান্না করা ঝরঝরে সাদা মিনিকেট ভাত — গরম গরম ফয়েল প্যাকে পরিবেশন।",
+      "category": "rice",
+      "photoUrl": "/images/meal_steamed_rice.jpg",
+      "unitType": "plate",
+      "baseUnitPrice": 30,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 5,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 plates",
+          "labelBn": "০.৫ প্লেট",
+          "price": 15,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 plate",
+          "labelBn": "১ প্লেট",
+          "price": 30,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 plates",
+          "labelBn": "১.৫ প্লেট",
+          "price": 45,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 plates",
+          "labelBn": "২ প্লেট",
+          "price": 60,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-polao",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Fragrant Plain Polao",
+      "nameBn": "সুগন্ধি প্লেইন পোলাও",
+      "description": "Aromatic Chinigura rice polao gently cooked with pure ghee, whole cardamom, and golden crispy beresta.",
+      "descriptionBn": "খাঁটি ঘি, এলাচ আর সোনালি বেরেস্তায় রান্না করা চিনিগুঁড়া চালের ঝরঝরে প্লেইন পোলাও।",
+      "category": "rice",
+      "photoUrl": "/images/meal_plain_polao.jpg",
+      "unitType": "plate",
+      "baseUnitPrice": 60,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 5,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 plates",
+          "labelBn": "০.৫ প্লেট",
+          "price": 30,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 plate",
+          "labelBn": "১ প্লেট",
+          "price": 60,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 plates",
+          "labelBn": "১.৫ প্লেট",
+          "price": 90,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 plates",
+          "labelBn": "২ প্লেট",
+          "price": 120,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-beef",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Homestyle Beef Bhuna",
+      "nameBn": "গরুর মাংস ভুনা",
+      "description": "Slow-braised tender beef chunks cooked in rich roasted cumin, caramelized onion, and soft potato gravy.",
+      "descriptionBn": "ভাজা জিরা, পেঁয়াজ বেরেস্তা আর নরম আলু দিয়ে ধীরে ধীরে কষানো খাঁটি ঘরোয়া গরুর মাংস ভুনা।",
+      "category": "beef",
+      "photoUrl": "/images/meal_beef_bhuna.jpg",
+      "unitType": "piece",
+      "baseUnitPrice": 140,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 10,
+      "mandatoryAdvance": true,
+      "mandatoryAdvanceAmount": 50,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 pcs",
+          "labelBn": "০.৫ পিস",
+          "price": 70,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 pc",
+          "labelBn": "১ পিস",
+          "price": 140,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 pcs",
+          "labelBn": "১.৫ পিস",
+          "price": 210,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 pcs",
+          "labelBn": "২ পিস",
+          "price": 280,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-rui",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Deshi Rui Fish Curry",
+      "nameBn": "রুই মাছের দোপেঁয়াজা",
+      "description": "Fresh river Rui cutlets lightly seared and simmered in a light onion, ripe tomato, and coriander gravy.",
+      "descriptionBn": "তাজা নদীর রুই মাছ হালকা ভেজে পেঁয়াজ, পাকা টমেটো আর ধনেপাতার সুস্বাদু ঘরোয়া ঝোল।",
+      "category": "fish",
+      "photoUrl": "/images/meal_rui_fish_curry.jpg",
+      "unitType": "piece",
+      "baseUnitPrice": 100,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 10,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 pcs",
+          "labelBn": "০.৫ পিস",
+          "price": 50,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 pc",
+          "labelBn": "১ পিস",
+          "price": 100,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 pcs",
+          "labelBn": "১.৫ পিস",
+          "price": 150,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 pcs",
+          "labelBn": "২ পিস",
+          "price": 200,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-chicken",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Sonali Chicken Jhol",
+      "nameBn": "সোনালি মুরগির ঝোল",
+      "description": "Comforting home-style Sonali chicken curry simmered with whole spices and melt-in-mouth potatoes.",
+      "descriptionBn": "আস্ত গরম মসলা আর নরম আলু দিয়ে তৈরি হালকা মসলার আরামদায়ক সোনালি মুরগির ঝোল।",
+      "category": "chicken",
+      "photoUrl": "/images/meal_chicken_curry.jpg",
+      "unitType": "piece",
+      "baseUnitPrice": 110,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 10,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 pcs",
+          "labelBn": "০.৫ পিস",
+          "price": 55,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 pc",
+          "labelBn": "১ পিস",
+          "price": 110,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 pcs",
+          "labelBn": "১.৫ পিস",
+          "price": 165,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 pcs",
+          "labelBn": "২ পিস",
+          "price": 220,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-dal",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Thick Mosur Dal",
+      "nameBn": "ঘন মসুর ডাল",
+      "description": "Velvety red lentil dal tempered with garlic, crisp fried shallots, dried red chili, and fresh coriander.",
+      "descriptionBn": "রসুন, পেঁয়াজ ফোড়ন, শুকনো মরিচ আর ধনেপাতা দিয়ে রান্না করা ঘন ও সুস্বাদু মসুর ডাল।",
+      "category": "dal_bhorta",
+      "photoUrl": "/images/meal_mosur_dal.jpg",
+      "unitType": "bowl",
+      "baseUnitPrice": 20,
+      "allowHalfStep": true,
+      "step": 0.5,
+      "minQuantity": 0.5,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "packagingFee": 5,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 0.5,
+          "labelEn": "0.5 bowls",
+          "labelBn": "০.৫ বাটি",
+          "price": 10,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 1,
+          "labelEn": "1 bowl",
+          "labelBn": "১ বাটি",
+          "price": 20,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 1.5,
+          "labelEn": "1.5 bowls",
+          "labelBn": "১.৫ বাটি",
+          "price": 30,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 bowls",
+          "labelBn": "২ বাটি",
+          "price": 40,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-bhorta",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Mustard Aloo Bhorta",
+      "nameBn": "সরিষার তেলের আলু ভর্তা",
+      "description": "Hand-mashed boiled potatoes tossed with pungent pure mustard oil, roasted dry chili, and crisp red onion.",
+      "descriptionBn": "খাঁটি সরিষার তেল, পোড়া শুকনো মরিচ, কাঁচা পেঁয়াজ আর ধনেপাতায় মাখা ঐতিহ্যবাহী আলু ভর্তা।",
+      "category": "dal_bhorta",
+      "photoUrl": "/images/meal_aloo_bhorta.jpg",
+      "unitType": "plate",
+      "baseUnitPrice": 20,
+      "allowHalfStep": false,
+      "step": 1,
+      "minQuantity": 1,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        1,
+        2,
+        3
+      ],
+      "packagingFee": 5,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 1,
+          "labelEn": "1 plate",
+          "labelBn": "১ প্লেট",
+          "price": 20,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 plates",
+          "labelBn": "২ প্লেট",
+          "price": 40,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 3,
+          "labelEn": "3 plates",
+          "labelBn": "৩ প্লেট",
+          "price": 60,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    },
+    {
+      "id": "item-egg",
+      "slotIds": [
+        "slot-lunch",
+        "slot-dinner"
+      ],
+      "nameEn": "Spiced Egg Bhuna",
+      "nameBn": "ডিম ভুনা",
+      "description": "Whole farm-fresh boiled eggs lightly fried and simmered in a rich caramelized onion-tomato masala.",
+      "descriptionBn": "আস্ত ডিম হালকা ভেজে ঘন পেঁয়াজ ও টমেটোর মসলায় ভুনা — গরম ভাতের সাথে দারুণ মানায়।",
+      "category": "egg_side",
+      "photoUrl": "/images/meal_egg_bhorta.jpg",
+      "unitType": "piece",
+      "baseUnitPrice": 35,
+      "allowHalfStep": false,
+      "step": 1,
+      "minQuantity": 1,
+      "maxQuantity": 10,
+      "recommendedAmounts": [
+        1,
+        2,
+        3
+      ],
+      "packagingFee": 5,
+      "mandatoryAdvance": false,
+      "mandatoryAdvanceAmount": 0,
+      "active": true,
+      "variants": [
+        {
+          "pieces": 1,
+          "labelEn": "1 pc",
+          "labelBn": "১ পিস",
+          "price": 35,
+          "popular": true,
+          "enabled": true
+        },
+        {
+          "pieces": 2,
+          "labelEn": "2 pcs",
+          "labelBn": "২ পিস",
+          "price": 70,
+          "popular": false,
+          "enabled": true
+        },
+        {
+          "pieces": 3,
+          "labelEn": "3 pcs",
+          "labelBn": "৩ পিস",
+          "price": 105,
+          "popular": false,
+          "enabled": true
+        }
+      ],
+      "riceModifiers": [],
+      "addOns": []
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-10d3d507",
+      "boxToken": "#H-03",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "asaffasfas",
+      "customerPhone": "01317111111",
+      "zoneCode": "H",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "আসদাস্ফাস",
+      "floorRoom": "াসাস্ফাস",
+      "kitchenNote": "",
+      "deliveryNote": "াসদাস্ফাস্ফাস, গেটে এসে কল দেবেন",
+      "lat": 22.8014,
+      "lng": 89.5329,
+      "items": [
+        {
+          "menuItemId": "item-bhorta",
+          "menuItemNameEn": "Mustard Aloo Bhorta",
+          "menuItemNameBn": "সরিষার তেলের আলু ভর্তা",
+          "category": "dal_bhorta",
+          "unitType": "plate",
+          "baseUnitPrice": 20,
+          "pieces": 2,
+          "pieceLabelEn": "2 plates",
+          "pieceLabelBn": "২ প্লেট",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 40,
+          "lineTotal": 40
+        },
+        {
+          "menuItemId": "item-polao",
+          "menuItemNameEn": "Fragrant Plain Polao",
+          "menuItemNameBn": "সুগন্ধি প্লেইন পোলাও",
+          "category": "rice",
+          "unitType": "plate",
+          "baseUnitPrice": 60,
+          "pieces": 1,
+          "pieceLabelEn": "1 plate",
+          "pieceLabelBn": "১ প্লেট",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 60,
+          "lineTotal": 60
+        },
+        {
+          "menuItemId": "item-rice",
+          "menuItemNameEn": "Steamed Miniket Rice",
+          "menuItemNameBn": "সাদা মিনিকেট ভাত",
+          "category": "rice",
+          "unitType": "plate",
+          "baseUnitPrice": 30,
+          "pieces": 1,
+          "pieceLabelEn": "1 plate",
+          "pieceLabelBn": "১ প্লেট",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 30,
+          "lineTotal": 30
+        },
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 140,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 140,
+          "lineTotal": 140
+        },
+        {
+          "menuItemId": "item-rui",
+          "menuItemNameEn": "Deshi Rui Fish Curry",
+          "menuItemNameBn": "রুই মাছের দোপেঁয়াজা",
+          "category": "fish",
+          "unitType": "piece",
+          "baseUnitPrice": 100,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 100,
+          "lineTotal": 100
+        },
+        {
+          "menuItemId": "item-chicken",
+          "menuItemNameEn": "Sonali Chicken Jhol",
+          "menuItemNameBn": "সোনালি মুরগির ঝোল",
+          "category": "chicken",
+          "unitType": "piece",
+          "baseUnitPrice": 110,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 110,
+          "lineTotal": 110
+        },
+        {
+          "menuItemId": "item-dal",
+          "menuItemNameEn": "Thick Mosur Dal",
+          "menuItemNameBn": "ঘন মসুর ডাল",
+          "category": "dal_bhorta",
+          "unitType": "bowl",
+          "baseUnitPrice": 20,
+          "pieces": 1,
+          "pieceLabelEn": "1 bowl",
+          "pieceLabelBn": "১ বাটি",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 20,
+          "lineTotal": 20
+        },
+        {
+          "menuItemId": "item-egg",
+          "menuItemNameEn": "Spiced Egg Bhuna",
+          "menuItemNameBn": "ডিম ভুনা",
+          "category": "egg_side",
+          "unitType": "piece",
+          "baseUnitPrice": 35,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "",
+          "riceLabelEn": "",
+          "riceLabelBn": "",
+          "riceGrams": 0,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 35,
+          "lineTotal": 35
+        }
+      ],
+      "totalBoxes": 5,
+      "subtotal": 535,
+      "packagingFee": 55,
+      "deliveryFee": 0,
+      "freeDeliveryApplied": true,
+      "totalAmount": 590,
+      "advanceRequired": 50,
+      "advancePaid": 50,
+      "codDue": 540,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01711889900",
+      "mfsTrxId": "0171188990001711889900",
+      "paymentStatus": "verified",
+      "orderStatus": "delivered",
+      "refundStatus": "none",
+      "placedAt": "2026-12-27T18:29:57.221Z",
+      "idempotencyKey": "ord-1798396197227-zdp4jo",
+      "warningFlags": [],
+      "approvedAt": "2026-12-27T18:30:55.962Z",
+      "packedAt": "2026-12-27T18:31:22.904Z",
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "deliveredAt": "2026-12-27T18:31:40.910Z",
+      "cashCollectedByRider": 540,
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "ord-ku-1001",
+      "boxToken": "#I-01",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Tanvir Ahmed",
+      "customerPhone": "01712345678",
+      "zoneCode": "I",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Bismillah Student Mess, Lane 3, Islam Nagar",
+      "floorRoom": "3rd Floor, Room 304",
+      "kitchenNote": "Less spicy, call on arrival downstairs",
+      "lat": 22.8061,
+      "lng": 89.5381,
+      "items": [
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 160,
+          "pieces": 1.5,
+          "pieceLabelEn": "1.5 pcs",
+          "pieceLabelBn": "১.৫ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [
+            "addon-dal"
+          ],
+          "addOnLabels": [
+            "Thick Mosur Dal"
+          ],
+          "quantity": 1,
+          "unitPrice": 255,
+          "lineTotal": 255
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 255,
+      "packagingFee": 10,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 285,
+      "advanceRequired": 50,
+      "advancePaid": 100,
+      "codDue": 185,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01712345678",
+      "mfsTrxId": "BKS9A4X21P",
+      "paymentStatus": "verified",
+      "orderStatus": "delivered",
+      "refundStatus": "none",
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "cashCollectedByRider": 185,
+      "placedAt": "2026-12-27T14:54:08.184Z",
+      "approvedAt": "2026-12-27T15:04:08.184Z",
+      "packedAt": "2026-12-27T15:29:08.184Z",
+      "deliveredAt": "2026-12-27T16:07:08.184Z",
+      "warningFlags": [],
+      "deliveryNote": "মসজিদ গলির শেষ বাড়ির লাল গেটে কল দেবেন",
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": [
+        0
+      ]
+    },
+    {
+      "id": "ord-ku-1002",
+      "boxToken": "#H-01",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Nafisa Rahman",
+      "customerPhone": "01815223344",
+      "zoneCode": "H",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "Bangamata Begum Fazilatunnesa Mujib Hall",
+      "floorRoom": "Main Gate Pickup",
+      "kitchenNote": "Leave at hall gate with guard if busy",
+      "lat": 22.8009,
+      "lng": 89.5322,
+      "items": [
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 160,
+          "pieces": 1.5,
+          "pieceLabelEn": "1.5 pcs",
+          "pieceLabelBn": "১.৫ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 2,
+          "unitPrice": 240,
+          "lineTotal": 480
+        },
+        {
+          "menuItemId": "item-rui",
+          "menuItemNameEn": "Deshi Rui Fish Curry",
+          "menuItemNameBn": "রুই মাছের দোপেঁয়াজা",
+          "category": "fish",
+          "unitType": "piece",
+          "baseUnitPrice": 120,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "rice-half",
+          "riceLabelEn": "Half Rice",
+          "riceLabelBn": "হাফ ভাত",
+          "riceGrams": 85,
+          "addOnIds": [
+            "addon-bhorta"
+          ],
+          "addOnLabels": [
+            "Aloo Bhorta"
+          ],
+          "quantity": 1,
+          "unitPrice": 125,
+          "lineTotal": 125
+        }
+      ],
+      "totalBoxes": 3,
+      "subtotal": 605,
+      "packagingFee": 30,
+      "deliveryFee": 0,
+      "freeDeliveryApplied": true,
+      "totalAmount": 635,
+      "advanceRequired": 50,
+      "advancePaid": 200,
+      "codDue": 435,
+      "mfsProvider": "nagad",
+      "mfsSenderNumber": "01815223344",
+      "mfsTrxId": "NGD7720KLP",
+      "paymentStatus": "verified",
+      "orderStatus": "delivered",
+      "refundStatus": "none",
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "placedAt": "2026-12-27T15:17:08.184Z",
+      "approvedAt": "2026-12-27T15:25:08.184Z",
+      "packedAt": "2026-12-27T15:51:08.184Z",
+      "warningFlags": [],
+      "deliveredAt": "2026-12-27T16:48:43.290Z",
+      "cashCollectedByRider": 435,
+      "deliveryNote": "হলের মেইন গেটে গার্ড মামার কাছে রেখে কল দিলেই নামব",
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ord-ku-1003",
+      "boxToken": "#H-02",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Ashikur Chowdhury",
+      "customerPhone": "01733445511",
+      "zoneCode": "H",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "Khan Jahan Ali Hall, KU",
+      "floorRoom": "Block B, Room 214",
+      "kitchenNote": "No potato, extra gravy",
+      "lat": 22.8017,
+      "lng": 89.5334,
+      "items": [
+        {
+          "menuItemId": "item-chicken",
+          "menuItemNameEn": "Sonali Chicken Jhol",
+          "menuItemNameBn": "সোনালি মুরগির ঝোল",
+          "category": "chicken",
+          "unitType": "piece",
+          "baseUnitPrice": 130,
+          "pieces": 1.5,
+          "pieceLabelEn": "1.5 pcs",
+          "pieceLabelBn": "১.৫ পিস",
+          "riceModifierId": "rice-extra",
+          "riceLabelEn": "Extra Rice",
+          "riceLabelBn": "এক্সট্রা ভাত",
+          "riceGrams": 200,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 210,
+          "lineTotal": 210
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 210,
+      "packagingFee": 10,
+      "deliveryFee": 15,
+      "freeDeliveryApplied": false,
+      "totalAmount": 235,
+      "advanceRequired": 0,
+      "advancePaid": 0,
+      "codDue": 235,
+      "paymentStatus": "cod_only",
+      "orderStatus": "unreachable",
+      "refundStatus": "none",
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "placedAt": "2026-12-27T15:34:08.184Z",
+      "approvedAt": "2026-12-27T15:40:08.184Z",
+      "packedAt": "2026-12-27T16:00:08.184Z",
+      "warningFlags": [
+        "Rider unreachable note: No response after calls"
+      ],
+      "deliveryNote": "পুকুর পাড়ের সাইড গেটে এসে মিসকল দেবেন",
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": []
+    },
+    {
+      "id": "ord-ku-1004",
+      "boxToken": "#I-02",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Sabbir Hossain",
+      "customerPhone": "01766112233",
+      "zoneCode": "I",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Shapla Mess, Islam Nagar Mosque Lane",
+      "floorRoom": "2nd Floor, North Room",
+      "kitchenNote": "Call on arrival downstairs",
+      "lat": 22.8054,
+      "lng": 89.5372,
+      "items": [
+        {
+          "menuItemId": "item-rui",
+          "menuItemNameEn": "Deshi Rui Fish Curry",
+          "menuItemNameBn": "রুই মাছের দোপেঁয়াজা",
+          "category": "fish",
+          "unitType": "piece",
+          "baseUnitPrice": 120,
+          "pieces": 2,
+          "pieceLabelEn": "2 pcs",
+          "pieceLabelBn": "২ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [
+            "addon-dal"
+          ],
+          "addOnLabels": [
+            "Thick Mosur Dal"
+          ],
+          "quantity": 1,
+          "unitPrice": 255,
+          "lineTotal": 255
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 255,
+      "packagingFee": 10,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 285,
+      "advanceRequired": 0,
+      "advancePaid": 285,
+      "codDue": 0,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01766112233",
+      "mfsTrxId": "BKS4M88Q11",
+      "paymentStatus": "verified",
+      "orderStatus": "unreachable",
+      "refundStatus": "none",
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "placedAt": "2026-12-27T15:41:08.184Z",
+      "approvedAt": "2026-12-27T15:47:08.184Z",
+      "packedAt": "2026-12-27T16:05:08.184Z",
+      "warningFlags": [
+        "Rider unreachable note: No response after calls"
+      ],
+      "deliveryNote": "নিচতলার চায়ের দোকানের পাশে এসে কল দিন, নিজে নেমে নেব",
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": []
+    },
+    {
+      "id": "ord-ku-1005",
+      "boxToken": "#G-01",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Mahfuzur Islam",
+      "customerPhone": "01922445566",
+      "zoneCode": "G",
+      "zoneName": "Gollamari & Moyur Bridge",
+      "messAddress": "Gollamari Bazar Mor, Beside Pharmacy",
+      "floorRoom": "2nd Floor, Flat 2B",
+      "kitchenNote": "Extra gravy (ঝোল)",
+      "lat": 22.8045,
+      "lng": 89.5421,
+      "items": [
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 160,
+          "pieces": 2,
+          "pieceLabelEn": "2 pcs",
+          "pieceLabelBn": "২ পিস",
+          "riceModifierId": "rice-polao",
+          "riceLabelEn": "Plain Polao",
+          "riceLabelBn": "প্লেইন পোলাও",
+          "riceGrams": 150,
+          "addOnIds": [
+            "addon-egg"
+          ],
+          "addOnLabels": [
+            "Boiled Egg"
+          ],
+          "quantity": 1,
+          "unitPrice": 375,
+          "lineTotal": 375
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 375,
+      "packagingFee": 10,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 405,
+      "advanceRequired": 50,
+      "advancePaid": 50,
+      "codDue": 355,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01922445566",
+      "mfsTrxId": "BKS2K91Z04",
+      "paymentStatus": "pending_verify",
+      "orderStatus": "pending",
+      "refundStatus": "none",
+      "placedAt": "2026-12-27T16:27:08.184Z",
+      "warningFlags": [],
+      "deliveryNote": "ফার্মেসির পাশের সিঁড়ি দিয়ে ২য় তলায় এসে বেল দেবেন",
+      "packedItemIndices": []
+    },
+    {
+      "id": "ord-ku-1006",
+      "boxToken": "#N-01",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Rafiul Karim",
+      "customerPhone": "01688990011",
+      "zoneCode": "N",
+      "zoneName": "Nirala & Sher-e-Bangla Rd",
+      "messAddress": "Nirala Road 14, Student Flat",
+      "floorRoom": "4th Floor",
+      "kitchenNote": "Ring bell twice",
+      "lat": 22.8099,
+      "lng": 89.5498,
+      "items": [
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 160,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 160,
+          "lineTotal": 160
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 160,
+      "packagingFee": 10,
+      "deliveryFee": 25,
+      "freeDeliveryApplied": false,
+      "totalAmount": 195,
+      "advanceRequired": 195,
+      "advancePaid": 150,
+      "codDue": 45,
+      "mfsProvider": "nagad",
+      "mfsSenderNumber": "01688990011",
+      "mfsTrxId": "NGD1109W77",
+      "paymentStatus": "pending_verify",
+      "orderStatus": "pending",
+      "refundStatus": "none",
+      "placedAt": "2026-12-27T16:20:08.184Z",
+      "warningFlags": [
+        "High-Risk Phone (3 prior ghosted)",
+        "Amount mismatch: paid ৳150 vs required ৳195"
+      ],
+      "deliveryNote": "",
+      "packedItemIndices": []
+    },
+    {
+      "id": "ord-ku-1007",
+      "boxToken": "#I-03",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Mehedi Hasan",
+      "customerPhone": "01744556677",
+      "zoneCode": "I",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Madina Student Mess, Islam Nagar",
+      "floorRoom": "1st Floor, Room 102",
+      "kitchenNote": "Less spicy",
+      "lat": 22.8065,
+      "lng": 89.5389,
+      "items": [
+        {
+          "menuItemId": "item-chicken",
+          "menuItemNameEn": "Sonali Chicken Jhol",
+          "menuItemNameBn": "সোনালি মুরগির ঝোল",
+          "category": "chicken",
+          "unitType": "piece",
+          "baseUnitPrice": 130,
+          "pieces": 1,
+          "pieceLabelEn": "1 pc",
+          "pieceLabelBn": "১ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [
+            "addon-bhorta"
+          ],
+          "addOnLabels": [
+            "Aloo Bhorta"
+          ],
+          "quantity": 2,
+          "unitPrice": 145,
+          "lineTotal": 290
+        }
+      ],
+      "totalBoxes": 2,
+      "subtotal": 290,
+      "packagingFee": 20,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 330,
+      "advanceRequired": 50,
+      "advancePaid": 50,
+      "codDue": 280,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01744556677",
+      "mfsTrxId": "BKS88P21M0",
+      "paymentStatus": "verified",
+      "orderStatus": "delivered",
+      "refundStatus": "none",
+      "placedAt": "2026-12-27T16:03:08.184Z",
+      "approvedAt": "2026-12-27T16:09:08.184Z",
+      "warningFlags": [],
+      "assignedRiderId": "rider-1",
+      "assignedRiderName": "Rakib Hasan",
+      "deliveryNote": "ইসলাম নগর কাঁচাবাজার মোড় পার হয়ে ডানপাশের ২য় বিল্ডিং",
+      "deliveredAt": "2026-12-27T18:33:54.221Z",
+      "cashCollectedByRider": 200,
+      "assignedRiderPhone": "01755223344",
+      "packedItemIndices": [
+        0
+      ]
+    },
+    {
+      "id": "ord-ku-1008",
+      "boxToken": "#I-04",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Nusrat Jahan",
+      "customerPhone": "01877889911",
+      "zoneCode": "I",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Padma Girls Mess, Islam Nagar",
+      "floorRoom": "4th Floor",
+      "kitchenNote": "Cancelled accidentally within 3 min",
+      "lat": 22.8051,
+      "lng": 89.5369,
+      "items": [
+        {
+          "menuItemId": "item-beef",
+          "menuItemNameEn": "Homestyle Beef Bhuna",
+          "menuItemNameBn": "গরুর মাংস ভুনা",
+          "category": "beef",
+          "unitType": "piece",
+          "baseUnitPrice": 160,
+          "pieces": 1.5,
+          "pieceLabelEn": "1.5 pcs",
+          "pieceLabelBn": "১.৫ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 240,
+          "lineTotal": 240
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 240,
+      "packagingFee": 10,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 270,
+      "advanceRequired": 50,
+      "advancePaid": 50,
+      "codDue": 220,
+      "mfsProvider": "bkash",
+      "mfsSenderNumber": "01877889911",
+      "mfsTrxId": "BKS55R00T2",
+      "paymentStatus": "pending_verify",
+      "orderStatus": "cancelled",
+      "refundStatus": "refund_due",
+      "placedAt": "2026-12-27T15:51:08.184Z",
+      "cancelledAt": "2026-12-27T15:54:08.185Z",
+      "warningFlags": [
+        "Student self-cancelled with ৳50 advance — Refund Due"
+      ],
+      "deliveryNote": "",
+      "packedItemIndices": []
+    },
+    {
+      "id": "ord-ku-1009",
+      "boxToken": "#G-02",
+      "slotId": "slot-lunch",
+      "slotTitle": "Today's Lunch",
+      "customerName": "Sadia Afrin",
+      "customerPhone": "01955443322",
+      "zoneCode": "G",
+      "zoneName": "Gollamari & Moyur Bridge",
+      "messAddress": "Moyur View Apartment, Gollamari",
+      "floorRoom": "3rd Floor, 3A",
+      "kitchenNote": "Call before coming up",
+      "lat": 22.8038,
+      "lng": 89.5411,
+      "items": [
+        {
+          "menuItemId": "item-rui",
+          "menuItemNameEn": "Deshi Rui Fish Curry",
+          "menuItemNameBn": "রুই মাছের দোপেঁয়াজা",
+          "category": "fish",
+          "unitType": "piece",
+          "baseUnitPrice": 120,
+          "pieces": 1.5,
+          "pieceLabelEn": "1.5 pcs",
+          "pieceLabelBn": "১.৫ পিস",
+          "riceModifierId": "rice-full",
+          "riceLabelEn": "Full Rice",
+          "riceLabelBn": "ফুল ভাত",
+          "riceGrams": 140,
+          "addOnIds": [],
+          "addOnLabels": [],
+          "quantity": 1,
+          "unitPrice": 180,
+          "lineTotal": 180
+        }
+      ],
+      "totalBoxes": 1,
+      "subtotal": 180,
+      "packagingFee": 10,
+      "deliveryFee": 20,
+      "freeDeliveryApplied": false,
+      "totalAmount": 210,
+      "advanceRequired": 0,
+      "advancePaid": 0,
+      "codDue": 210,
+      "paymentStatus": "cod_only",
+      "orderStatus": "out_for_delivery",
+      "refundStatus": "none",
+      "assignedRiderId": "rider-2",
+      "assignedRiderName": "Sajjad Mia",
+      "placedAt": "2026-12-27T15:45:08.185Z",
+      "approvedAt": "2026-12-27T15:50:08.185Z",
+      "packedAt": "2026-12-27T16:10:08.185Z",
+      "warningFlags": [],
+      "deliveryNote": "লিফটে ৩ তলায় এসে কল দেবেন",
+      "assignedRiderPhone": "01911667788",
+      "packedItemIndices": [
+        0
+      ]
+    }
+  ],
+  "customers": {
+    "01712345678": {
+      "phone": "01712345678",
+      "name": "Tanvir Ahmed",
+      "zoneCode": "I",
+      "messAddress": "Bismillah Student Mess, Lane 3, Islam Nagar",
+      "floorRoom": "3rd Floor, Room 304",
+      "riskLevel": "trusted",
+      "forceAdvance": false,
+      "deliveredCount": 14,
+      "ghostedCount": 0,
+      "totalSpent": 3420,
+      "pastPins": [
+        {
+          "lat": 22.8061,
+          "lng": 89.5381,
+          "label": "Bismillah Mess Gate",
+          "at": "2026-12-26T16:29:08.184Z"
+        }
+      ],
+      "adminNotes": "Regular CSE 3rd year student. Always picks up calls on time.",
+      "lastOrderId": "ord-ku-1001",
+      "createdAt": "2026-11-29T21:49:08.184Z",
+      "updatedAt": "2026-12-27T16:09:08.184Z",
+      "savedDeliveryNote": "মসজিদ গলির শেষ বাড়ির লাল গেটে কল দেবেন"
+    },
+    "01815223344": {
+      "phone": "01815223344",
+      "name": "Nafisa Rahman",
+      "zoneCode": "H",
+      "messAddress": "Bangamata Begum Fazilatunnesa Mujib Hall",
+      "floorRoom": "Main Gate Pickup",
+      "riskLevel": "trusted",
+      "forceAdvance": false,
+      "deliveredCount": 10,
+      "ghostedCount": 0,
+      "totalSpent": 2780,
+      "pastPins": [
+        {
+          "lat": 22.8009,
+          "lng": 89.5322,
+          "label": "Bangamata Hall Gate",
+          "at": "2026-12-25T16:29:08.184Z"
+        }
+      ],
+      "adminNotes": "Usually orders 2-3 boxes with roommates.",
+      "lastOrderId": "ord-ku-1002",
+      "createdAt": "2026-12-05T11:09:08.184Z",
+      "updatedAt": "2026-12-27T16:48:43.290Z",
+      "savedDeliveryNote": "হলের মেইন গেটে গার্ড মামার কাছে রেখে কল দিলেই নামব"
+    },
+    "01922445566": {
+      "phone": "01922445566",
+      "name": "Mahfuzur Islam",
+      "zoneCode": "G",
+      "messAddress": "Gollamari Bazar Mor, Beside Pharmacy",
+      "floorRoom": "2nd Floor, Flat 2B",
+      "riskLevel": "medium",
+      "forceAdvance": false,
+      "deliveredCount": 3,
+      "ghostedCount": 1,
+      "totalSpent": 640,
+      "pastPins": [
+        {
+          "lat": 22.8045,
+          "lng": 89.5421,
+          "label": "Gollamari Pharmacy Gate",
+          "at": "2026-12-24T16:29:08.184Z"
+        }
+      ],
+      "adminNotes": "Missed one COD call last week; monitor.",
+      "lastOrderId": "ord-ku-1005",
+      "createdAt": "2026-12-17T23:09:08.184Z",
+      "updatedAt": "2026-12-27T16:14:08.184Z",
+      "savedDeliveryNote": "ফার্মেসির পাশের সিঁড়ি দিয়ে ২য় তলায় এসে বেল দেবেন"
+    },
+    "01688990011": {
+      "phone": "01688990011",
+      "name": "Rafiul Karim",
+      "zoneCode": "N",
+      "messAddress": "Nirala Road 14, Student Flat",
+      "floorRoom": "4th Floor",
+      "riskLevel": "high",
+      "forceAdvance": true,
+      "deliveredCount": 1,
+      "ghostedCount": 3,
+      "totalSpent": 195,
+      "pastPins": [
+        {
+          "lat": 22.8099,
+          "lng": 89.5498,
+          "label": "Nirala Road 14",
+          "at": "2026-12-22T16:29:08.184Z"
+        }
+      ],
+      "adminNotes": "Switched phone off 3 times on COD. Require 100% MFS advance.",
+      "lastOrderId": "ord-ku-1006",
+      "createdAt": "2026-12-12T09:49:08.184Z",
+      "updatedAt": "2026-12-27T16:21:08.184Z"
+    },
+    "01799001122": {
+      "phone": "01799001122",
+      "name": "Fake Prank Caller",
+      "zoneCode": "I",
+      "messAddress": "Unknown Mess",
+      "floorRoom": "1st Floor",
+      "riskLevel": "blacklisted",
+      "forceAdvance": true,
+      "deliveredCount": 0,
+      "ghostedCount": 4,
+      "totalSpent": 0,
+      "pastPins": [],
+      "adminNotes": "Repeated prank orders with invalid numbers. Permanently blocked.",
+      "createdAt": "2026-12-15T04:29:08.184Z",
+      "updatedAt": "2026-12-24T05:09:08.184Z"
+    },
+    "01733445511": {
+      "phone": "01733445511",
+      "name": "Ashikur Chowdhury",
+      "zoneCode": "H",
+      "messAddress": "Khan Jahan Ali Hall, KU",
+      "floorRoom": "Block B, Room 214",
+      "riskLevel": "trusted",
+      "forceAdvance": false,
+      "deliveredCount": 6,
+      "ghostedCount": 1,
+      "totalSpent": 1320,
+      "pastPins": [
+        {
+          "lat": 22.8017,
+          "lng": 89.5334,
+          "label": "Khan Jahan Ali Hall Gate",
+          "at": "2026-12-26T20:29:08.184Z"
+        }
+      ],
+      "adminNotes": "Prefers less spicy gravy.",
+      "lastOrderId": "ord-ku-1003",
+      "createdAt": "2026-12-17T06:29:08.184Z",
+      "updatedAt": "2026-12-27T18:34:04.770Z",
+      "savedDeliveryNote": "পুকুর পাড়ের সাইড গেটে এসে মিসকল দেবেন"
+    },
+    "01766112233": {
+      "phone": "01766112233",
+      "name": "Sabbir Hossain",
+      "zoneCode": "I",
+      "messAddress": "Shapla Mess, Islam Nagar Mosque Lane",
+      "floorRoom": "2nd Floor, North Room",
+      "riskLevel": "new",
+      "forceAdvance": false,
+      "deliveredCount": 1,
+      "ghostedCount": 1,
+      "totalSpent": 285,
+      "pastPins": [
+        {
+          "lat": 22.8054,
+          "lng": 89.5372,
+          "label": "Shapla Mess",
+          "at": "2026-12-27T15:41:08.185Z"
+        }
+      ],
+      "adminNotes": "",
+      "lastOrderId": "ord-ku-1004",
+      "createdAt": "2026-12-27T15:41:08.185Z",
+      "updatedAt": "2026-12-27T18:33:58.410Z",
+      "savedDeliveryNote": "নিচতলার চায়ের দোকানের পাশে এসে কল দিন, নিজে নেমে নেব"
+    },
+    "01744556677": {
+      "phone": "01744556677",
+      "name": "Mehedi Hasan",
+      "zoneCode": "I",
+      "messAddress": "Madina Student Mess, Islam Nagar",
+      "floorRoom": "1st Floor, Room 102",
+      "riskLevel": "trusted",
+      "forceAdvance": false,
+      "deliveredCount": 3,
+      "ghostedCount": 0,
+      "totalSpent": 870,
+      "pastPins": [
+        {
+          "lat": 22.8065,
+          "lng": 89.5389,
+          "label": "Madina Mess",
+          "at": "2026-12-27T16:03:08.185Z"
+        }
+      ],
+      "adminNotes": "",
+      "lastOrderId": "ord-ku-1007",
+      "createdAt": "2026-12-27T09:49:08.185Z",
+      "updatedAt": "2026-12-27T18:33:54.221Z",
+      "savedDeliveryNote": "ইসলাম নগর কাঁচাবাজার মোড় পার হয়ে ডানপাশের ২য় বিল্ডিং"
+    },
+    "01877889911": {
+      "phone": "01877889911",
+      "name": "Nusrat Jahan",
+      "zoneCode": "I",
+      "messAddress": "Padma Girls Mess, Islam Nagar",
+      "floorRoom": "4th Floor",
+      "riskLevel": "new",
+      "forceAdvance": false,
+      "deliveredCount": 0,
+      "ghostedCount": 0,
+      "totalSpent": 0,
+      "pastPins": [
+        {
+          "lat": 22.8051,
+          "lng": 89.5369,
+          "label": "Padma Girls Mess",
+          "at": "2026-12-27T15:51:08.185Z"
+        }
+      ],
+      "adminNotes": "Cancelled within 5-min grace window; ৳50 bKash refund pending.",
+      "lastOrderId": "ord-ku-1008",
+      "createdAt": "2026-12-27T15:51:08.185Z",
+      "updatedAt": "2026-12-27T15:54:08.185Z"
+    },
+    "01955443322": {
+      "phone": "01955443322",
+      "name": "Sadia Afrin",
+      "zoneCode": "G",
+      "messAddress": "Moyur View Apartment, Gollamari",
+      "floorRoom": "3rd Floor, 3A",
+      "riskLevel": "trusted",
+      "forceAdvance": false,
+      "deliveredCount": 5,
+      "ghostedCount": 0,
+      "totalSpent": 1080,
+      "pastPins": [
+        {
+          "lat": 22.8038,
+          "lng": 89.5411,
+          "label": "Moyur View Apt",
+          "at": "2026-12-27T15:45:08.185Z"
+        }
+      ],
+      "adminNotes": "",
+      "lastOrderId": "ord-ku-1009",
+      "createdAt": "2026-12-21T10:29:08.185Z",
+      "updatedAt": "2026-12-27T15:45:08.185Z",
+      "savedDeliveryNote": "লিফটে ৩ তলায় এসে কল দেবেন"
+    },
+    "01317111111": {
+      "phone": "01317111111",
+      "name": "asaffasfas",
+      "zoneCode": "H",
+      "messAddress": "আসদাস্ফাস",
+      "floorRoom": "াসাস্ফাস",
+      "savedDeliveryNote": "াসদাস্ফাস্ফাস, গেটে এসে কল দেবেন",
+      "riskLevel": "new",
+      "forceAdvance": false,
+      "deliveredCount": 1,
+      "ghostedCount": 0,
+      "totalSpent": 590,
+      "pastPins": [],
+      "adminNotes": "",
+      "lastOrderId": "ord-10d3d507",
+      "createdAt": "2026-12-27T18:29:57.221Z",
+      "updatedAt": "2026-12-27T18:31:40.910Z"
+    }
+  },
+  "riders": [
+    {
+      "id": "rider-1",
+      "name": "Rakib Hasan",
+      "phone": "01755223344",
+      "username": "rider1",
+      "passwordHash": "scrypt$85c5c4eb2b9c32d00516183461dd28e1$c6f5cac5fcbac9ed786b763e8b8b03082d8923d0f334037e40e84ba7f6ea49a5cd38fc7c2be09aebb7df1f0dff3e5b1a90812bde624342c1c8a960f9175b46ad",
+      "active": true,
+      "commissionPerDelivery": 20,
+      "shiftBonus": 80,
+      "assignedZoneCodes": [
+        "H",
+        "I"
+      ],
+      "createdAt": "2026-12-06T20:29:08.140Z",
+      "liveLocation": {
+        "lat": 22.8028,
+        "lng": 89.5352,
+        "accuracy": 18,
+        "updatedAt": "2026-12-27T19:11:54.281Z",
+        "sharing": true
+      }
+    },
+    {
+      "id": "rider-2",
+      "name": "Sajjad Mia",
+      "phone": "01911667788",
+      "username": "rider2",
+      "passwordHash": "scrypt$4e3d83059e6bfb286462953136112cfc$39938efc1deebf852366b5375af9382eca6292fe3476d0309630c9d6709b8ee27bff2c046a8bd2eaca6de3383f1f5d6a51773a85dbc4c9bc4e29273ca107fff2",
+      "active": true,
+      "commissionPerDelivery": 22,
+      "shiftBonus": 100,
+      "assignedZoneCodes": [
+        "G",
+        "N"
+      ],
+      "createdAt": "2026-12-10T07:49:08.184Z"
+    }
+  ],
+  "staffUsers": [
+    {
+      "id": "staff-owner",
+      "name": "Muntasir Owner",
+      "username": "owner",
+      "email": "owner@ghoroa.app",
+      "role": "owner",
+      "passwordHash": "scrypt$36691394e66d522d18d0a0689322032a$287e60cd0bb11d3b16833b0996cbd6f40dc503aff216ad17b9f4f9ec9b6dc70850406e46299e103e8ea43c1ec385b830ee674ef5d26dc42a45f9373481f9d2e9",
+      "active": true,
+      "createdAt": "2026-11-27T16:29:08.006Z"
+    },
+    {
+      "id": "staff-manager",
+      "name": "Farhan Manager",
+      "username": "manager",
+      "email": "manager@ghoroa.app",
+      "role": "manager",
+      "passwordHash": "scrypt$af79f7127e4614da4a68351a7d4b656e$8af30f998c9ee5c81d31343bea8b65a24afbca8cd912189458e9e7b9ab6f28f6f8dd66d6cb3407c29b4636b1564a3279671be887cc3603689c69e1a0e406c23a",
+      "active": true,
+      "createdAt": "2026-12-07T16:29:08.052Z"
+    },
+    {
+      "id": "staff-kitchen",
+      "name": "Kamrul Head Chef",
+      "username": "kitchen",
+      "email": "kitchen@ghoroa.app",
+      "role": "kitchen_staff",
+      "passwordHash": "scrypt$4d7a4d675b93917353144a328982c976$7d62d8a6d244547090ca34e6b6bcb144b31040e6ffbb3379781e5c20914c0c4c8eef3c2041838135355cb545bd2668a697e1db8abb8c791b240004474f52a8a6",
+      "active": true,
+      "createdAt": "2026-12-13T19:09:08.096Z"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "exp-1",
+      "date": "2026-12-27",
+      "category": "bazaar",
+      "title": "Gollamari Morning Bazaar — Beef 2.5kg, Rui 2kg, Sonali Chicken & Spices",
+      "amount": 1450,
+      "notes": "Cash purchase at 6:30 AM",
+      "createdBy": "Muntasir Owner",
+      "createdAt": "2026-12-27T10:29:08.185Z"
+    },
+    {
+      "id": "exp-2",
+      "date": "2026-12-27",
+      "category": "packaging",
+      "title": "Foil-lined meal boxes (30 pcs) & poly carry bags",
+      "amount": 210,
+      "notes": "Bulk stock allocation",
+      "createdBy": "Farhan Manager",
+      "createdAt": "2026-12-27T11:29:08.185Z"
+    },
+    {
+      "id": "exp-3",
+      "date": "2026-12-27",
+      "category": "gas",
+      "title": "LP Gas & cooking oil daily allocation",
+      "amount": 180,
+      "createdBy": "Muntasir Owner",
+      "createdAt": "2026-12-27T11:39:08.185Z"
+    }
+  ],
+  "notifications": [
+    {
+      "type": "slot_capacity_alert",
+      "title": "Tonight's Dinner Cutoff Passed — Closed",
+      "message": "Ordering closed automatically at cutoff. Re-open manually with a fresh cutoff time when ready.",
+      "priority": "high",
+      "targetTab": "slots",
+      "targetId": "slot-dinner",
+      "id": "notif-30713b67",
+      "read": false,
+      "createdAt": "2026-12-28T03:24:39.412Z"
+    },
+    {
+      "type": "slot_capacity_alert",
+      "title": "Today's Lunch Cutoff Passed — Closed",
+      "message": "Ordering closed automatically at cutoff. Re-open manually with a fresh cutoff time when ready.",
+      "priority": "high",
+      "targetTab": "slots",
+      "targetId": "slot-lunch",
+      "id": "notif-6758afd6",
+      "read": false,
+      "createdAt": "2026-12-27T19:11:54.285Z"
+    },
+    {
+      "type": "customer_unreachable",
+      "title": "Customer Unreachable (#H-02)",
+      "message": "Rakib Hasan could not reach Ashikur Chowdhury (01733445511) in Zone H. Note: No response after calls",
+      "priority": "critical",
+      "targetTab": "orders",
+      "targetId": "ord-ku-1003",
+      "id": "notif-d6701f58",
+      "read": false,
+      "createdAt": "2026-12-27T18:34:04.771Z"
+    },
+    {
+      "type": "customer_unreachable",
+      "title": "Customer Unreachable (#I-02)",
+      "message": "Rakib Hasan could not reach Sabbir Hossain (01766112233) in Zone I. Note: No response after calls",
+      "priority": "critical",
+      "targetTab": "orders",
+      "targetId": "ord-ku-1004",
+      "id": "notif-edc4cda3",
+      "read": false,
+      "createdAt": "2026-12-27T18:33:58.411Z"
+    },
+    {
+      "type": "new_order",
+      "title": "New Order Placed (#H-03)",
+      "message": "asaffasfas (KU Residential Halls) ordered 5 box(es) · Total ৳590 · BKASH ৳50 (0171188990001711889900)",
+      "priority": "high",
+      "targetTab": "orders",
+      "targetId": "ord-10d3d507",
+      "id": "notif-994d8cdc",
+      "read": false,
+      "createdAt": "2026-12-27T18:29:57.222Z"
+    },
+    {
+      "id": "notif-1",
+      "type": "high_risk_order",
+      "title": "High-Risk Phone Order (#N-01) — Amount Mismatch",
+      "message": "Rafiul Karim (01688990011, 3 prior ghosted) sent ৳150 Nagad TrxID NGD1109W77 against ৳195 full advance required.",
+      "priority": "critical",
+      "read": false,
+      "targetTab": "orders",
+      "targetId": "ord-ku-1006",
+      "createdAt": "2026-12-27T16:20:08.185Z"
+    },
+    {
+      "id": "notif-2",
+      "type": "new_order",
+      "title": "New MFS Order Pending Verification (#G-01)",
+      "message": "Mahfuzur Islam placed Homestyle Beef Bhuna (2 pcs + Polao) — bKash ৳50 TrxID BKS2K91Z04.",
+      "priority": "high",
+      "read": false,
+      "targetTab": "orders",
+      "targetId": "ord-ku-1005",
+      "createdAt": "2026-12-27T16:27:08.185Z"
+    },
+    {
+      "id": "notif-3",
+      "type": "student_cancelled",
+      "title": "Student Self-Cancelled (#I-04) — ৳50 Refund Due",
+      "message": "Nusrat Jahan cancelled within 5-minute grace window. Original bKash TrxID BKS55R00T2 queued for manual refund.",
+      "priority": "high",
+      "read": false,
+      "targetTab": "orders",
+      "targetId": "ord-ku-1008",
+      "createdAt": "2026-12-27T15:54:08.185Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=delivered, payment=verified, rider=Rakib Hasan.",
+      "id": "aud-db42e404",
+      "createdAt": "2026-12-27T18:31:40.911Z"
+    },
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=out_for_delivery, payment=verified, rider=Rakib Hasan.",
+      "id": "aud-d3baf374",
+      "createdAt": "2026-12-27T18:31:37.272Z"
+    },
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=out_for_delivery, payment=verified.",
+      "id": "aud-a58b65d7",
+      "createdAt": "2026-12-27T18:31:32.902Z"
+    },
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=out_for_delivery, payment=verified, rider=Rakib Hasan.",
+      "id": "aud-749aafdd",
+      "createdAt": "2026-12-27T18:31:30.987Z"
+    },
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=packed, payment=verified.",
+      "id": "aud-aa08365a",
+      "createdAt": "2026-12-27T18:31:22.904Z"
+    },
+    {
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-03",
+      "details": "Order #H-03: status=approved, payment=verified.",
+      "id": "aud-53eb4afd",
+      "createdAt": "2026-12-27T18:30:55.963Z"
+    },
+    {
+      "id": "aud-1",
+      "actorName": "Farhan Manager",
+      "actorRole": "manager",
+      "action": "APPROVE_ORDER",
+      "targetType": "order",
+      "targetId": "#H-01",
+      "details": "Verified Nagad TrxID NGD7720KLP (৳200) and approved 3-box group order.",
+      "createdAt": "2026-12-27T15:25:08.185Z"
+    },
+    {
+      "id": "aud-2",
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "UPDATE_CUSTOMER_RISK",
+      "targetType": "customer",
+      "targetId": "01688990011",
+      "details": "Set risk tier to High Risk and enabled mandatory 100% advance payment.",
+      "createdAt": "2026-12-26T20:29:08.185Z"
+    },
+    {
+      "id": "aud-3",
+      "actorName": "Muntasir Owner",
+      "actorRole": "owner",
+      "action": "ASSIGN_RIDER_BAG",
+      "targetType": "rider",
+      "targetId": "rider-1",
+      "details": "Handed over Zones H & I boxes (#H-01, #H-02, #I-01, #I-02) to Rakib Hasan.",
+      "createdAt": "2026-12-27T15:59:08.185Z"
+    }
+  ],
+  "historicalMetrics": [
+    {
+      "date": "2026-12-14",
+      "label": "Dec 14",
+      "revenue": 4820,
+      "cost": 3180,
+      "profit": 1640,
+      "plates": 22
+    },
+    {
+      "date": "2026-12-15",
+      "label": "Dec 15",
+      "revenue": 5490,
+      "cost": 3520,
+      "profit": 1970,
+      "plates": 25
+    },
+    {
+      "date": "2026-12-16",
+      "label": "Dec 16",
+      "revenue": 5120,
+      "cost": 3410,
+      "profit": 1710,
+      "plates": 23
+    },
+    {
+      "date": "2026-12-17",
+      "label": "Dec 17",
+      "revenue": 6340,
+      "cost": 4050,
+      "profit": 2290,
+      "plates": 29
+    },
+    {
+      "date": "2026-12-18",
+      "label": "Dec 18",
+      "revenue": 5890,
+      "cost": 3780,
+      "profit": 2110,
+      "plates": 27
+    },
+    {
+      "date": "2026-12-19",
+      "label": "Dec 19",
+      "revenue": 7150,
+      "cost": 4480,
+      "profit": 2670,
+      "plates": 33
+    },
+    {
+      "date": "2026-12-20",
+      "label": "Dec 20",
+      "revenue": 6780,
+      "cost": 4310,
+      "profit": 2470,
+      "plates": 31
+    },
+    {
+      "date": "2026-12-21",
+      "label": "Dec 21",
+      "revenue": 6120,
+      "cost": 3920,
+      "profit": 2200,
+      "plates": 28
+    },
+    {
+      "date": "2026-12-22",
+      "label": "Dec 22",
+      "revenue": 6940,
+      "cost": 4390,
+      "profit": 2550,
+      "plates": 32
+    },
+    {
+      "date": "2026-12-23",
+      "label": "Dec 23",
+      "revenue": 7420,
+      "cost": 4610,
+      "profit": 2810,
+      "plates": 34
+    },
+    {
+      "date": "2026-12-24",
+      "label": "Dec 24",
+      "revenue": 6890,
+      "cost": 4350,
+      "profit": 2540,
+      "plates": 31
+    },
+    {
+      "date": "2026-12-25",
+      "label": "Dec 25",
+      "revenue": 7850,
+      "cost": 4890,
+      "profit": 2960,
+      "plates": 36
+    },
+    {
+      "date": "2026-12-26",
+      "label": "Dec 26",
+      "revenue": 8210,
+      "cost": 5040,
+      "profit": 3170,
+      "plates": 38
+    }
+  ],
+  "usedTrxIds": {
+    "BKS9A4X21P": {
+      "orderId": "ord-ku-1001",
+      "boxToken": "#I-01",
+      "placedAt": "2026-12-27T14:54:08.184Z",
+      "amount": 100
+    },
+    "NGD7720KLP": {
+      "orderId": "ord-ku-1002",
+      "boxToken": "#H-01",
+      "placedAt": "2026-12-27T15:17:08.184Z",
+      "amount": 200
+    },
+    "BKS4M88Q11": {
+      "orderId": "ord-ku-1004",
+      "boxToken": "#I-02",
+      "placedAt": "2026-12-27T15:41:08.184Z",
+      "amount": 285
+    },
+    "BKS2K91Z04": {
+      "orderId": "ord-ku-1005",
+      "boxToken": "#G-01",
+      "placedAt": "2026-12-27T16:27:08.184Z",
+      "amount": 50
+    },
+    "NGD1109W77": {
+      "orderId": "ord-ku-1006",
+      "boxToken": "#N-01",
+      "placedAt": "2026-12-27T16:20:08.184Z",
+      "amount": 150
+    },
+    "BKS88P21M0": {
+      "orderId": "ord-ku-1007",
+      "boxToken": "#I-03",
+      "placedAt": "2026-12-27T16:03:08.184Z",
+      "amount": 50
+    },
+    "BKS55R00T2": {
+      "orderId": "ord-ku-1008",
+      "boxToken": "#I-04",
+      "placedAt": "2026-12-27T15:51:08.184Z",
+      "amount": 50
+    },
+    "0171188990001711889900": {
+      "orderId": "ord-10d3d507",
+      "boxToken": "#H-03",
+      "placedAt": "2026-12-27T18:29:57.221Z",
+      "amount": 50
+    }
+  },
+  "processedClientActions": [],
+  "version": 15,
+  "schemaVersion": 5,
+  "categories": [
+    {
+      "id": "cat-rice",
+      "slug": "rice",
+      "nameEn": "Rice & Polao",
+      "nameBn": "ভাত ও পোলাও",
+      "sortOrder": 1,
+      "active": true
+    },
+    {
+      "id": "cat-beef",
+      "slug": "beef",
+      "nameEn": "Beef",
+      "nameBn": "গরুর মাংস",
+      "sortOrder": 2,
+      "active": true
+    },
+    {
+      "id": "cat-chicken",
+      "slug": "chicken",
+      "nameEn": "Chicken",
+      "nameBn": "মুরগির মাংস",
+      "sortOrder": 3,
+      "active": true
+    },
+    {
+      "id": "cat-fish",
+      "slug": "fish",
+      "nameEn": "Fish",
+      "nameBn": "মাছ",
+      "sortOrder": 4,
+      "active": true
+    },
+    {
+      "id": "cat-dal-bhorta",
+      "slug": "dal_bhorta",
+      "nameEn": "Dal & Bhorta",
+      "nameBn": "ডাল ও ভর্তা",
+      "sortOrder": 5,
+      "active": true
+    },
+    {
+      "id": "cat-egg-side",
+      "slug": "egg_side",
+      "nameEn": "Eggs & Sides",
+      "nameBn": "ডিম ও অন্যান্য",
+      "sortOrder": 6,
+      "active": true
+    },
+    {
+      "id": "cat-feast",
+      "slug": "feast",
+      "nameEn": "Special Feast",
+      "nameBn": "স্পেশাল ফিস্ট",
+      "sortOrder": 7,
+      "active": true
+    }
+  ],
+  "kitchenFormulas": {
+    "bufferPercent": 5,
+    "byDish": {
+      "item-rice": [
+        {
+          "id": "ing-rice-1",
+          "nameEn": "Miniket Raw Rice",
+          "nameBn": "মিনিকেট চাল",
+          "amountPerUnit": 150,
+          "unit": "g"
+        }
+      ],
+      "item-polao": [
+        {
+          "id": "ing-polao-1",
+          "nameEn": "Chinigura Raw Rice",
+          "nameBn": "চিনিগুঁড়া চাল",
+          "amountPerUnit": 160,
+          "unit": "g"
+        },
+        {
+          "id": "ing-polao-2",
+          "nameEn": "Cooking Oil / Ghee",
+          "nameBn": "তেল ও ঘি",
+          "amountPerUnit": 15,
+          "unit": "ml"
+        }
+      ],
+      "item-beef": [
+        {
+          "id": "ing-beef-1",
+          "nameEn": "Raw Beef",
+          "nameBn": "কাঁচা গরুর মাংস",
+          "amountPerUnit": 140,
+          "unit": "g"
+        },
+        {
+          "id": "ing-beef-2",
+          "nameEn": "Potato",
+          "nameBn": "আলু",
+          "amountPerUnit": 35,
+          "unit": "g"
+        },
+        {
+          "id": "ing-beef-3",
+          "nameEn": "Onion & Spice Base",
+          "nameBn": "পেঁয়াজ ও মসলা",
+          "amountPerUnit": 25,
+          "unit": "g"
+        },
+        {
+          "id": "ing-beef-4",
+          "nameEn": "Cooking Oil",
+          "nameBn": "সয়াবিন তেল",
+          "amountPerUnit": 12,
+          "unit": "ml"
+        }
+      ],
+      "item-rui": [
+        {
+          "id": "ing-rui-1",
+          "nameEn": "Fresh Rui Fish",
+          "nameBn": "তাজা রুই মাছ",
+          "amountPerUnit": 120,
+          "unit": "g"
+        },
+        {
+          "id": "ing-rui-2",
+          "nameEn": "Onion & Tomato Base",
+          "nameBn": "পেঁয়াজ ও টমেটো",
+          "amountPerUnit": 25,
+          "unit": "g"
+        },
+        {
+          "id": "ing-rui-3",
+          "nameEn": "Cooking Oil",
+          "nameBn": "সয়াবিন তেল",
+          "amountPerUnit": 12,
+          "unit": "ml"
+        }
+      ],
+      "item-chicken": [
+        {
+          "id": "ing-chk-1",
+          "nameEn": "Sonali Chicken",
+          "nameBn": "সোনালি মুরগি",
+          "amountPerUnit": 140,
+          "unit": "g"
+        },
+        {
+          "id": "ing-chk-2",
+          "nameEn": "Potato",
+          "nameBn": "আলু",
+          "amountPerUnit": 35,
+          "unit": "g"
+        },
+        {
+          "id": "ing-chk-3",
+          "nameEn": "Cooking Oil",
+          "nameBn": "সয়াবিন তেল",
+          "amountPerUnit": 12,
+          "unit": "ml"
+        }
+      ],
+      "item-dal": [
+        {
+          "id": "ing-dal-1",
+          "nameEn": "Raw Mosur Dal",
+          "nameBn": "মসুর ডাল",
+          "amountPerUnit": 35,
+          "unit": "g"
+        },
+        {
+          "id": "ing-dal-2",
+          "nameEn": "Cooking Oil",
+          "nameBn": "সয়াবিন তেল",
+          "amountPerUnit": 5,
+          "unit": "ml"
+        }
+      ],
+      "item-bhorta": [
+        {
+          "id": "ing-bhr-1",
+          "nameEn": "Potato",
+          "nameBn": "আলু",
+          "amountPerUnit": 110,
+          "unit": "g"
+        },
+        {
+          "id": "ing-bhr-2",
+          "nameEn": "Mustard Oil",
+          "nameBn": "সরিষার তেল",
+          "amountPerUnit": 10,
+          "unit": "ml"
+        }
+      ],
+      "item-egg": [
+        {
+          "id": "ing-egg-1",
+          "nameEn": "Farm Egg",
+          "nameBn": "ডিম",
+          "amountPerUnit": 1,
+          "unit": "pcs"
+        },
+        {
+          "id": "ing-egg-2",
+          "nameEn": "Onion & Tomato Base",
+          "nameBn": "পেঁয়াজ ও টমেটো",
+          "amountPerUnit": 20,
+          "unit": "g"
+        },
+        {
+          "id": "ing-egg-3",
+          "nameEn": "Cooking Oil",
+          "nameBn": "সয়াবিন তেল",
+          "amountPerUnit": 8,
+          "unit": "ml"
+        }
+      ]
+    }
+  },
+  "riderSettlements": [
+    {
+      "id": "settle-seed-1",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "date": "2026-12-26",
+      "deliveredCount": 14,
+      "codCollected": 2890,
+      "riderEarnings": 360,
+      "netCashHandedOver": 2530,
+      "settledBy": "Muntasir Owner",
+      "settledAt": "2026-12-26T19:29:24.797Z",
+      "paymentMethod": "cash"
+    }
+  ],
+  "riderActivityLogs": [
+    {
+      "id": "ract-mig-ord-10d3d507",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "delivered",
+      "orderId": "ord-10d3d507",
+      "boxToken": "#H-03",
+      "customerName": "asaffasfas",
+      "customerPhone": "01317111111",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "আসদাস্ফাস",
+      "codCollected": 540,
+      "earningsImpact": 20,
+      "createdAt": "2026-12-27T18:31:40.910Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1001",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "delivered",
+      "orderId": "ord-ku-1001",
+      "boxToken": "#I-01",
+      "customerName": "Tanvir Ahmed",
+      "customerPhone": "01712345678",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Bismillah Student Mess, Lane 3, Islam Nagar",
+      "codCollected": 185,
+      "earningsImpact": 20,
+      "createdAt": "2026-12-27T16:07:08.184Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1002",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "delivered",
+      "orderId": "ord-ku-1002",
+      "boxToken": "#H-01",
+      "customerName": "Nafisa Rahman",
+      "customerPhone": "01815223344",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "Bangamata Begum Fazilatunnesa Mujib Hall",
+      "codCollected": 435,
+      "earningsImpact": 20,
+      "createdAt": "2026-12-27T16:48:43.290Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1003",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "unreachable",
+      "orderId": "ord-ku-1003",
+      "boxToken": "#H-02",
+      "customerName": "Ashikur Chowdhury",
+      "customerPhone": "01733445511",
+      "zoneName": "KU Residential Halls",
+      "messAddress": "Khan Jahan Ali Hall, KU",
+      "createdAt": "2026-12-27T16:00:08.184Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1004",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "unreachable",
+      "orderId": "ord-ku-1004",
+      "boxToken": "#I-02",
+      "customerName": "Sabbir Hossain",
+      "customerPhone": "01766112233",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Shapla Mess, Islam Nagar Mosque Lane",
+      "createdAt": "2026-12-27T16:05:08.184Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1007",
+      "riderId": "rider-1",
+      "riderName": "Rakib Hasan",
+      "action": "delivered",
+      "orderId": "ord-ku-1007",
+      "boxToken": "#I-03",
+      "customerName": "Mehedi Hasan",
+      "customerPhone": "01744556677",
+      "zoneName": "Islam Nagar Mess Road",
+      "messAddress": "Madina Student Mess, Islam Nagar",
+      "codCollected": 200,
+      "earningsImpact": 20,
+      "createdAt": "2026-12-27T18:33:54.221Z"
+    },
+    {
+      "id": "ract-mig-ord-ku-1009",
+      "riderId": "rider-2",
+      "riderName": "Sajjad Mia",
+      "action": "out_for_delivery",
+      "orderId": "ord-ku-1009",
+      "boxToken": "#G-02",
+      "customerName": "Sadia Afrin",
+      "customerPhone": "01955443322",
+      "zoneName": "Gollamari & Moyur Bridge",
+      "messAddress": "Moyur View Apartment, Gollamari",
+      "createdAt": "2026-12-27T16:10:08.185Z"
+    }
+  ],
+  "promoCodes": []
+}

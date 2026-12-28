@@ -1,0 +1,15 @@
+import { NextResponse } from 'next/server';
+import { requireStaffSession, sanitizeStoreForAdmin } from '@/lib/server/guards';
+import { getStore } from '@/lib/server/store';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  const auth = requireStaffSession(req);
+  if (!auth.ok) return auth.response;
+
+  const store = getStore();
+  return NextResponse.json(sanitizeStoreForAdmin(store), {
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}

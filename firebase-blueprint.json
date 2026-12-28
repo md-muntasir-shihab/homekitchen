@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "BrandConfig": {
+      "title": "BrandConfig",
+      "description": "White-label brand identity, campus coordinates, MFS numbers, and global advance rules.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 80 },
+        "brandSubtitle": { "type": "string", "maxLength": 140 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "helpline": { "type": "string", "maxLength": 24 },
+        "announcement": { "type": "string", "maxLength": 220 },
+        "baseLat": { "type": "number" },
+        "baseLng": { "type": "number" },
+        "campusName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "accentColor", "baseLat", "baseLng", "updatedAt"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Campus or residential delivery zone with box token prefix and group discount threshold.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 4 },
+        "name": { "type": "string", "maxLength": 80 },
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryMinBoxes": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "name", "deliveryFee", "freeDeliveryMinBoxes", "active"]
+    },
+    "MealSlot": {
+      "title": "MealSlot",
+      "description": "Scheduled meal batch slot with live cutoff timestamp and capacity tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 80 },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "snacks", "dinner", "sehri", "feast"] },
+        "status": { "type": "string", "enum": ["open", "paused", "closed"] },
+        "cutoffIso": { "type": "string", "format": "date-time" },
+        "deliveryWindow": { "type": "string", "maxLength": 60 },
+        "maxCapacity": { "type": "number" },
+        "bookedPlates": { "type": "number" }
+      },
+      "required": ["title", "mealType", "status", "cutoffIso", "deliveryWindow", "maxCapacity", "bookedPlates"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Homemade meal item with fractional piece pricing, rice modifiers, and optional photo.",
+      "type": "object",
+      "properties": {
+        "slotId": { "type": "string", "maxLength": 64 },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "nameBn": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "packagingFee": { "type": "number" },
+        "mandatoryAdvance": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["slotId", "nameEn", "nameBn", "category", "packagingFee", "mandatoryAdvance", "active"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Private customer meal order including MFS verification, box token, and rider assignment.",
+      "type": "object",
+      "properties": {
+        "boxToken": { "type": "string", "maxLength": 16 },
+        "slotId": { "type": "string", "maxLength": 64 },
+        "customerPhone": { "type": "string", "pattern": "^01[3-9][0-9]{8}$" },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "zoneCode": { "type": "string", "maxLength": 4 },
+        "totalAmount": { "type": "number" },
+        "advancePaid": { "type": "number" },
+        "codDue": { "type": "number" },
+        "orderStatus": { "type": "string", "enum": ["pending", "approved", "packed", "out_for_delivery", "delivered", "unreachable", "cancelled", "rejected"] },
+        "refundStatus": { "type": "string", "enum": ["none", "refund_due", "refunded"] },
+        "placedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["boxToken", "slotId", "customerPhone", "customerName", "zoneCode", "totalAmount", "advancePaid", "codDue", "orderStatus", "refundStatus", "placedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Private customer CRM risk profile keyed by Bangladeshi mobile number.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "pattern": "^01[3-9][0-9]{8}$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "riskLevel": { "type": "string", "enum": ["new", "trusted", "medium", "high", "blacklisted"] },
+        "forceAdvance": { "type": "boolean" },
+        "deliveredCount": { "type": "number" },
+        "ghostedCount": { "type": "number" },
+        "totalSpent": { "type": "number" }
+      },
+      "required": ["phone", "name", "riskLevel", "forceAdvance", "deliveredCount", "ghostedCount", "totalSpent"]
+    },
+    "RiderAccount": {
+      "title": "RiderAccount",
+      "description": "Admin-managed delivery rider account and settlement metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "username": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "commissionPerDelivery": { "type": "number" },
+        "shiftBonus": { "type": "number" }
+      },
+      "required": ["name", "phone", "username", "active", "commissionPerDelivery", "shiftBonus"]
+    },
+    "DailyExpense": {
+      "title": "DailyExpense",
+      "description": "Daily bazaar, packaging, gas, and rider cost ledger item.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "enum": ["bazaar", "packaging", "gas", "rider", "other"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" }
+      },
+      "required": ["date", "category", "title", "amount"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Real-time operational alert shown in the admin notification bell.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 260 },
+        "priority": { "type": "string", "enum": ["normal", "high", "critical"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "message", "priority", "read", "createdAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable Owner-only audit trail entry for administrative actions.",
+      "type": "object",
+      "properties": {
+        "actorName": { "type": "string", "maxLength": 80 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 80 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorName", "actorRole", "action", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/brand_config/{configId}": {
+      "schema": { "$ref": "#/entities/BrandConfig" },
+      "description": "Publicly readable white-label storefront settings; Owner-only writes."
+    },
+    "/zones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Publicly readable delivery zones; Owner-only writes."
+    },
+    "/meal_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/MealSlot" },
+      "description": "Publicly readable meal batch slots; Admin-only writes."
+    },
+    "/menu_items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Publicly readable menu items; Admin-only writes."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Private customer order records; Admin-only direct Firestore read/write."
+    },
+    "/customers/{phone}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Private CRM phone risk records; Admin-only direct Firestore read/write."
+    },
+    "/riders/{riderId}": {
+      "schema": { "$ref": "#/entities/RiderAccount" },
+      "description": "Private rider accounts and settlement settings; Admin-only direct Firestore read/write."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/DailyExpense" },
+      "description": "Private daily bazaar and operational expenses; Admin-only direct Firestore read/write."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Private real-time admin alerts; Admin-only direct Firestore read/write."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Owner-only immutable audit trail."
+    }
+  }
+}
