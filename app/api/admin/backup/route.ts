@@ -6,12 +6,14 @@ import {
   persistStore,
   pushAuditLog,
   replaceStoreState,
+  ensureStoreLoaded,
 } from '@/lib/server/store';
 import type { StoreState } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireStaffSession(req, ['owner', 'manager']);
   if (!auth.ok) return auth.response;
 
@@ -32,7 +34,7 @@ export async function GET(req: Request) {
     targetId: `backup-${dateStr}`,
     details: `Downloaded full JSON backup (${store.orders.length} orders, ${store.menuItems.length} dishes).`,
   });
-  persistStore('backup_exported');
+  await persistStore('backup_exported');
 
   return new NextResponse(JSON.stringify(payload, null, 2), {
     status: 200,
@@ -45,6 +47,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireStaffSession(req, ['owner', 'manager']);
   if (!auth.ok) return auth.response;
 
@@ -87,7 +90,7 @@ export async function POST(req: Request) {
       targetId: `restore-${getDhakaDateStr(new Date())}`,
       details: `Restored backup (${restored.orders.length} orders, ${restored.menuItems.length} dishes). Safety copy saved.`,
     });
-    persistStore('backup_restored');
+    await persistStore('backup_restored');
 
     return NextResponse.json({
       ok: true,

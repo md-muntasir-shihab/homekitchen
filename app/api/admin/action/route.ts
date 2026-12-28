@@ -9,6 +9,7 @@ import {
   pushAuditLog,
   pushNotification,
   pushRiderActivity,
+  ensureStoreLoaded,
 } from '@/lib/server/store';
 import {
   normalizeBdPhone,
@@ -115,6 +116,7 @@ function toDhakaDateStr(isoOrDate: string | Date): string {
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireStaffSession(req);
   if (!auth.ok) return auth.response;
 
@@ -290,7 +292,7 @@ export async function POST(req: Request) {
           targetId: 'brand-config',
           details: 'Updated storefront brand identity, hero banner, MFS accounts, or advance policy.',
         });
-        persistStore('brand_updated');
+        await persistStore('brand_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -429,7 +431,7 @@ export async function POST(req: Request) {
           targetId: item.id,
           details: `${existing ? 'Updated' : 'Created'} "${item.nameEn}" (৳${item.baseUnitPrice}/${item.unitType}, ${allowHalfStep ? '0.5-step ON' : 'whole-unit only'}).`,
         });
-        persistStore('menu_updated');
+        await persistStore('menu_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store), item });
       }
 
@@ -451,7 +453,7 @@ export async function POST(req: Request) {
           targetId: id,
           details: `Removed dish "${existing.nameEn}".`,
         });
-        persistStore('menu_updated');
+        await persistStore('menu_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -477,7 +479,7 @@ export async function POST(req: Request) {
           targetId: dish.id,
           details: `Updated unit cost for "${dish.nameEn}" to ${nextCost !== undefined ? `৳${nextCost}` : 'unset'}.`,
         });
-        persistStore('menu_updated');
+        await persistStore('menu_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store), item: dish });
       }
 
@@ -538,7 +540,7 @@ export async function POST(req: Request) {
         }
 
         store.categories.sort((a, b) => a.sortOrder - b.sortOrder);
-        persistStore('category_updated');
+        await persistStore('category_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -569,7 +571,7 @@ export async function POST(req: Request) {
           targetId: target.slug,
           details: `Removed category "${target.nameEn}" and moved its dishes to "${fallbackSlug}".`,
         });
-        persistStore('category_updated');
+        await persistStore('category_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -619,7 +621,7 @@ export async function POST(req: Request) {
           targetId: 'kitchen-formulas',
           details: `Updated kitchen cooking formulas (${Object.keys(cleanByDish).length} dishes, ${bufferPercent}% safety buffer).`,
         });
-        persistStore('kitchen_formulas_updated');
+        await persistStore('kitchen_formulas_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -738,7 +740,7 @@ export async function POST(req: Request) {
           targetId: savedSlotId,
           details: `Saved slot "${title}" (${status}, cutoff ${cutoffIso}, max ${maxCapacity} boxes, ${assignedDishCount} dishes).`,
         });
-        persistStore('slot_updated');
+        await persistStore('slot_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -786,7 +788,7 @@ export async function POST(req: Request) {
           targetId: code,
           details: `Saved delivery zone ${code} (${name}) — Fee ৳${deliveryFee}, free on ${freeDeliveryMinBoxes}+ boxes.`,
         });
-        persistStore('zone_updated');
+        await persistStore('zone_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -817,7 +819,7 @@ export async function POST(req: Request) {
           }
         }
         order.packedItemIndices = Array.from(current).sort((a, b) => a - b);
-        persistStore('order_pack_tick');
+        await persistStore('order_pack_tick');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store), order });
       }
 
@@ -1103,7 +1105,7 @@ export async function POST(req: Request) {
             order.assignedRiderName ? `, rider=${order.assignedRiderName}` : ''
           }.`,
         });
-        persistStore('order_updated');
+        await persistStore('order_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store), order });
       }
 
@@ -1183,7 +1185,7 @@ export async function POST(req: Request) {
           targetId: rider.id,
           details: `Dispatched ${targets.length} packed Zone ${zoneCode} order(s) (${tokens.join(', ')}) to ${rider.name}.`,
         });
-        persistStore('order_updated');
+        await persistStore('order_updated');
         return NextResponse.json({
           state: sanitizeStoreForAdmin(store),
           assignedCount: targets.length,
@@ -1237,7 +1239,7 @@ export async function POST(req: Request) {
           targetId: phone,
           details: `Updated profile/risk for ${cust.name} (${phone}): risk=${cust.riskLevel}, forceAdvance=${cust.forceAdvance}.`,
         });
-        persistStore('customer_updated');
+        await persistStore('customer_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1315,7 +1317,7 @@ export async function POST(req: Request) {
           targetId: username,
           details: `Saved rider "${name}" (৳${commission}/delivery, bonus ৳${shiftBonus}, zones ${zones.join(', ')}).`,
         });
-        persistStore('rider_updated');
+        await persistStore('rider_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1448,7 +1450,7 @@ export async function POST(req: Request) {
               : `Net ৳${remainingHandover}`
           } via ${paymentMethod}${paymentTrxId ? ` (${paymentTrxId})` : ''}.`,
         });
-        persistStore('rider_settled');
+        await persistStore('rider_settled');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1483,7 +1485,7 @@ export async function POST(req: Request) {
           targetId: category,
           details: `Logged ৳${amount} (${category}): ${title}`,
         });
-        persistStore('expense_updated');
+        await persistStore('expense_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1493,7 +1495,7 @@ export async function POST(req: Request) {
         }
         const id = String(payload.id || '');
         store.expenses = store.expenses.filter((e) => e.id !== id);
-        persistStore('expense_updated');
+        await persistStore('expense_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1575,7 +1577,7 @@ export async function POST(req: Request) {
           targetId: promo.code,
           details: `${existing ? 'Updated' : 'Created'} promo ${promo.code} (${promo.discountType === 'percent' ? `${promo.discountValue}%` : `৳${promo.discountValue}`}, min ৳${promo.minOrderAmount}).`,
         });
-        persistStore('promo_updated');
+        await persistStore('promo_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store), promo });
       }
 
@@ -1596,7 +1598,7 @@ export async function POST(req: Request) {
             details: `Deleted promo code ${existing.code}.`,
           });
         }
-        persistStore('promo_updated');
+        await persistStore('promo_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 
@@ -1605,7 +1607,7 @@ export async function POST(req: Request) {
         for (const n of store.notifications) {
           if (!id || n.id === id) n.read = true;
         }
-        persistStore('notifications_read');
+        await persistStore('notifications_read');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 

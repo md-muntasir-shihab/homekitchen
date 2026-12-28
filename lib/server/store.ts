@@ -37,6 +37,11 @@ import {
 } from '@/lib/numerals';
 import { hashPassword } from './auth';
 import { broadcastRealtime } from './realtime';
+import {
+  fetchStoreFromSupabase,
+  isSupabaseConfigured,
+  upsertStoreToSupabase,
+} from './supabase';
 
 const DATA_DIR = path.join(process.cwd(), '.ghoroa-data');
 const DATA_FILE = path.join(DATA_DIR, 'store.json');
@@ -44,6 +49,10 @@ const CURRENT_SCHEMA_VERSION = 5;
 
 declare global {
   var _ghoroaStore: StoreState | undefined;
+  var _ghoroaStoreReady: boolean | undefined;
+  var _ghoroaRemoteVerified: boolean | undefined;
+  var _ghoroaStoreInitPromise: Promise<void> | undefined;
+  var _ghoroaPersistPromise: Promise<void> | undefined;
 }
 
 function makeIsoOffset(minutesFromNow: number): string {
@@ -2172,8 +2181,131 @@ function saveToDisk(state: StoreState): void {
     fs.writeFileSync(tmp, JSON.stringify(state), 'utf8');
     fs.renameSync(tmp, DATA_FILE);
   } catch {
-    // Graceful memory fallback if filesystem is read-only
+    // Graceful memory fallback if filesystem is read-only (e.g. Vercel).
+    // Durable persistence in that environment is Supabase (see below).
   }
+  scheduleSupabasePersist(state);
+}
+
+/**
+ * Queue a fire-and-forget snapshot upsert to Supabase. Snapshots are deep
+ * cloned at schedule time and chained so writes land in order. Only runs
+ * after `ensureStoreLoaded()` has marked the in-memory store ready, so a
+ * provisional local-file fallback can never overwrite the remote snapshot
+ * before the first remote load has happened.
+ */
+function scheduleSupabasePersist(state: StoreState): void {
+  if (!isSupabaseConfigured() || !globalThis._ghoroaStoreReady) return;
+  // If Supabase was unreachable at load time this instance is running on a
+  // local seed — never overwrite the (possibly healthy) remote snapshot
+  // with it. The next cold start retries the remote load.
+  if (globalThis._ghoroaRemoteVerified === false) return;
+  let snapshot: StoreState;
+  try {
+    snapshot = JSON.parse(JSON.stringify(state)) as StoreState;
+  } catch {
+    return;
+  }
+  const previous = globalThis._ghoroaPersistPromise ?? Promise.resolve();
+  globalThis._ghoroaPersistPromise = previous
+    .then(() => upsertStoreToSupabase(snapshot))
+    .then((ok) => {
+      if (!ok) {
+        console.error('[supabase] store snapshot was not persisted to Supabase');
+      }
+    })
+    .catch((error) => {
+      console.error('[supabase] store snapshot persist failed:', error);
+    });
+}
+
+/** Await any queued Supabase snapshot writes. Callers that mutate must await
+ *  this (directly or via `persistStore`) before responding on Vercel, where
+ *  the function may freeze as soon as the response is sent. */
+export async function flushStorePersistence(): Promise<void> {
+  let pending = globalThis._ghoroaPersistPromise;
+  while (pending) {
+    try {
+      await pending;
+    } catch {
+      // Errors are already logged by the persist chain.
+    }
+    if (globalThis._ghoroaPersistPromise === pending) break;
+    pending = globalThis._ghoroaPersistPromise;
+  }
+}
+
+/**
+ * Load the durable store exactly once per server instance.
+ *
+ * - Supabase configured + remote row exists -> use it (production/Vercel).
+ * - Supabase configured + no row yet -> migrate the committed local seed
+ *   file (or a fresh seed) up to Supabase and await that first write.
+ * - Supabase not configured -> local `.ghoroa-data/store.json` (dev).
+ *
+ * Every route handler / server page must `await ensureStoreLoaded()` before
+ * calling the synchronous `getStore()`. Concurrent callers share one load.
+ */
+export async function ensureStoreLoaded(): Promise<StoreState> {
+  if (globalThis._ghoroaStoreReady && globalThis._ghoroaStore) {
+    return getStore();
+  }
+  if (!globalThis._ghoroaStoreInitPromise) {
+    globalThis._ghoroaStoreInitPromise = (async () => {
+      try {
+        if (isSupabaseConfigured()) {
+          try {
+            const remote = await fetchStoreFromSupabase();
+            // Fetch succeeded (row present or database confirmed empty):
+            // writes are safe to send back to Supabase from this instance.
+            globalThis._ghoroaRemoteVerified = true;
+            if (remote) {
+              const migrated = migrateStoreState(remote);
+              globalThis._ghoroaStore = migrated;
+              globalThis._ghoroaStoreReady = true;
+              if (reconcileSlotCapacities(migrated)) {
+                saveToDisk(migrated);
+              }
+              return;
+            }
+          } catch (fetchError) {
+            globalThis._ghoroaRemoteVerified = false;
+            console.error(
+              '[store] Supabase unreachable at load; using local seed for this instance only:',
+              fetchError
+            );
+          }
+        }
+        // No remote snapshot (or local dev): keep any already-provisioned
+        // in-memory state, otherwise load the seed file / create a seed.
+        if (!globalThis._ghoroaStore) {
+          const diskState = loadFromDisk();
+          globalThis._ghoroaStore = diskState ?? createSeedState();
+        } else if ((globalThis._ghoroaStore.schemaVersion ?? 1) < CURRENT_SCHEMA_VERSION) {
+          globalThis._ghoroaStore = migrateStoreState(globalThis._ghoroaStore);
+        }
+        globalThis._ghoroaStoreReady = true;
+        // First run against a fresh Supabase project: persist the seed
+        // snapshot now (awaited below) so production is durable from the
+        // very first request instead of resetting on the next cold start.
+        if (isSupabaseConfigured()) {
+          saveToDisk(globalThis._ghoroaStore);
+        }
+      } catch (error) {
+        console.error('[store] ensureStoreLoaded failed, falling back to seed:', error);
+        if (!globalThis._ghoroaStore) {
+          globalThis._ghoroaStore = createSeedState();
+        }
+        globalThis._ghoroaStoreReady = true;
+      }
+    })();
+  }
+  await globalThis._ghoroaStoreInitPromise;
+  const store = getStore();
+  // Flush side-effects of the load itself (slot reconcile/expiry), so a
+  // read-only GET on Vercel still lands its writes in Supabase.
+  await flushStorePersistence();
+  return store;
 }
 
 export function getStore(): StoreState {
@@ -2196,11 +2328,14 @@ export function getStore(): StoreState {
   return globalThis._ghoroaStore;
 }
 
-export function persistStore(eventType: string): StoreState {
+export async function persistStore(eventType: string): Promise<StoreState> {
   const store = getStore();
   store.version += 1;
   saveToDisk(store);
   broadcastRealtime(eventType, store.version);
+  // Await the Supabase snapshot before the caller responds: on Vercel the
+  // serverless function may freeze right after the response is sent.
+  await flushStorePersistence();
   return store;
 }
 

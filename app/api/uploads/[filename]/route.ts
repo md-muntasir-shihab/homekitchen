@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
+import { downloadImageFromSupabase, isSupabaseConfigured } from '@/lib/server/supabase';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,17 +32,22 @@ export async function GET(
       return NextResponse.json({ error: 'Unsupported media type.' }, { status: 404 });
     }
 
-    const targetPath = path.resolve(UPLOADS_DIR, trimmed);
-    if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
-      return NextResponse.json({ error: 'Invalid path.' }, { status: 400 });
+    // Production (Vercel + Supabase Storage) first, local dev folder second.
+    let bytes: Buffer | null = null;
+    if (isSupabaseConfigured()) {
+      bytes = await downloadImageFromSupabase(trimmed);
     }
-
-    if (!fs.existsSync(targetPath)) {
-      return NextResponse.json({ error: 'File not found.' }, { status: 404 });
+    if (!bytes) {
+      const targetPath = path.resolve(UPLOADS_DIR, trimmed);
+      if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
+        return NextResponse.json({ error: 'Invalid path.' }, { status: 400 });
+      }
+      if (!fs.existsSync(targetPath)) {
+        return NextResponse.json({ error: 'File not found.' }, { status: 404 });
+      }
+      bytes = fs.readFileSync(targetPath);
     }
-
-    const bytes = fs.readFileSync(targetPath);
-    return new NextResponse(bytes, {
+    return new NextResponse(new Uint8Array(bytes), {
       status: 200,
       headers: {
         'Content-Type': mime,

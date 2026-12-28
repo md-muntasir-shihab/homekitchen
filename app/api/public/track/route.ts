@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/server/auth';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import { normalizeBdPhone } from '@/lib/numerals';
 import { BD_PHONE_REGEX, type PublicOrderTrackPayload } from '@/lib/types';
 
@@ -16,6 +16,7 @@ const CONFIRMED_STATUSES = new Set([
 ]);
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   try {
     const url = new URL(req.url);
     const rawToken = String(url.searchParams.get('token') || '').trim();

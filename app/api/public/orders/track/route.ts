@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import { BD_PHONE_REGEX } from '@/lib/types';
 import { banglaToEnglishDigits, normalizeBdPhone } from '@/lib/numerals';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const { searchParams } = new URL(req.url);
   const phone = normalizeBdPhone(searchParams.get('phone') || '');
   const query = banglaToEnglishDigits((searchParams.get('query') || '').trim()).toUpperCase();

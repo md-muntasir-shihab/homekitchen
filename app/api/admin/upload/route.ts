@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
 import { requireStaffSession } from '@/lib/server/guards';
+import { ensureStoreLoaded } from '@/lib/server/store';
+import { isSupabaseConfigured, uploadImageToSupabase } from '@/lib/server/supabase';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +54,7 @@ function detectImageSignature(buf: Buffer): DetectedImageType | null {
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireStaffSession(req, ['owner', 'manager']);
   if (!auth.ok) return auth.response;
 
@@ -85,19 +88,31 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!fs.existsSync(UPLOADS_DIR)) {
-      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    }
-
     const filename = `${crypto.randomUUID()}.${detected.ext}`;
-    const targetPath = path.resolve(UPLOADS_DIR, filename);
 
-    // Confinement guard against path traversal
-    if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
-      return NextResponse.json({ error: 'Invalid upload destination.' }, { status: 400 });
+    if (isSupabaseConfigured()) {
+      // Production (Vercel): durable object storage in Supabase.
+      const uploaded = await uploadImageToSupabase(filename, buffer, detected.mime);
+      if (!uploaded) {
+        return NextResponse.json(
+          { error: 'Could not save uploaded image to storage. Please try again.' },
+          { status: 500 }
+        );
+      }
+    } else {
+      // Local dev fallback: same `.ghoroa-data/uploads` folder as before.
+      if (!fs.existsSync(UPLOADS_DIR)) {
+        fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+      }
+      const targetPath = path.resolve(UPLOADS_DIR, filename);
+
+      // Confinement guard against path traversal
+      if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
+        return NextResponse.json({ error: 'Invalid upload destination.' }, { status: 400 });
+      }
+
+      fs.writeFileSync(targetPath, buffer);
     }
-
-    fs.writeFileSync(targetPath, buffer);
 
     return NextResponse.json(
       {

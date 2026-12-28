@@ -6,17 +6,19 @@ import {
   verifyPassword,
 } from '@/lib/server/auth';
 import { requireStaffSession } from '@/lib/server/guards';
-import { getStore } from '@/lib/server/store';
+import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const auth = requireStaffSession(req);
   if (!auth.ok) return auth.response;
   return NextResponse.json({ user: auth.session }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: Request) {
+  await ensureStoreLoaded();
   try {
     const ip = getClientIp(req);
     const rl = checkRateLimit(`staff-login:${ip}`, 10, 60_000);

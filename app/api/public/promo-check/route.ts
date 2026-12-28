@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { evaluatePromoCode, getStore } from '@/lib/server/store';
+import { evaluatePromoCode, getStore, ensureStoreLoaded } from '@/lib/server/store';
 import { normalizeBdPhone, parseBanglaInt } from '@/lib/numerals';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  await ensureStoreLoaded();
   const { searchParams } = new URL(req.url);
   const code = String(searchParams.get('code') || '').trim().toUpperCase();
   const subtotal = Math.max(0, parseBanglaInt(searchParams.get('subtotal') || '0', 0));
