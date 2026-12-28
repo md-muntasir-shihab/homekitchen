@@ -39,7 +39,10 @@ import { hashPassword } from './auth';
 import { broadcastRealtime } from './realtime';
 import {
   fetchStoreFromSupabase,
+  getSupabaseAdmin,
   isSupabaseConfigured,
+  STORE_ROW_ID,
+  STORE_TABLE,
   upsertStoreToSupabase,
 } from './supabase';
 
@@ -2306,6 +2309,56 @@ export async function ensureStoreLoaded(): Promise<StoreState> {
   // read-only GET on Vercel still lands its writes in Supabase.
   await flushStorePersistence();
   return store;
+}
+
+export async function checkStoreHealth(): Promise<{
+  mode: 'supabase' | 'local';
+  reachable: boolean;
+  version?: number;
+  error?: string;
+}> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return { mode: 'supabase', reachable: false, error: 'Supabase client unavailable.' };
+    }
+    try {
+      const { data, error } = await supabase
+        .from(STORE_TABLE)
+        .select('version')
+        .eq('id', STORE_ROW_ID)
+        .maybeSingle();
+      if (error) {
+        return { mode: 'supabase', reachable: false, error: error.message };
+      }
+      return {
+        mode: 'supabase',
+        reachable: true,
+        version: typeof data?.version === 'number' ? data.version : undefined,
+      };
+    } catch (err) {
+      return {
+        mode: 'supabase',
+        reachable: false,
+        error: err instanceof Error ? err.message : 'Unable to reach Supabase.',
+      };
+    }
+  }
+
+  try {
+    const store = getStore();
+    return {
+      mode: 'local',
+      reachable: true,
+      version: store.version,
+    };
+  } catch (err) {
+    return {
+      mode: 'local',
+      reachable: false,
+      error: err instanceof Error ? err.message : 'Local store error.',
+    };
+  }
 }
 
 export function getStore(): StoreState {

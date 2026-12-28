@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { getDhakaDateStr, loadStore } from '@/lib/server/store';
+import { ensureStoreLoaded, getDhakaDateStr } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const store = await loadStore();
+    const store = await ensureStoreLoaded();
     return NextResponse.json(
       {
         ok: true,

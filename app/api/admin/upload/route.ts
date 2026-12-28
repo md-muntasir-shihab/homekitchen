@@ -55,7 +55,7 @@ function detectImageSignature(buf: Buffer): DetectedImageType | null {
 
 export async function POST(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireStaffSession(req, ['owner', 'manager']);
+  const auth = await requireStaffSession(req, ['owner', 'manager']);
   if (!auth.ok) return auth.response;
 
   try {

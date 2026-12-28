@@ -72,7 +72,7 @@ async function callComputeRoutes(
 
 export async function POST(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireRiderSession(req);
+  const auth = await requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
   const apiKey = (

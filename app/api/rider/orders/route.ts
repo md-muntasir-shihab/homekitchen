@@ -26,7 +26,7 @@ function toDhakaDateStr(iso: string): string {
 
 export async function GET(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireRiderSession(req);
+  const auth = await requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
   const store = getStore();
@@ -122,7 +122,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireRiderSession(req);
+  const auth = await requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
   try {

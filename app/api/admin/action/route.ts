@@ -117,7 +117,7 @@ function toDhakaDateStr(isoOrDate: string | Date): string {
 
 export async function POST(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireStaffSession(req);
+  const auth = await requireStaffSession(req);
   if (!auth.ok) return auth.response;
 
   try {

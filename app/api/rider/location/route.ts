@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   await ensureStoreLoaded();
-  const auth = requireRiderSession(req);
+  const auth = await requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
   try {

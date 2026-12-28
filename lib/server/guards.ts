@@ -5,7 +5,7 @@ import {
   type RiderSession,
   type StaffSession,
 } from './auth';
-import { loadStore } from './store';
+import { ensureStoreLoaded } from './store';
 import type { StaffRole, StoreState } from '@/lib/types';
 
 export async function requireStaffSession(
@@ -26,7 +26,7 @@ export async function requireStaffSession(
       response: NextResponse.json({ error: 'Invalid or expired staff session.' }, { status: 401 }),
     };
   }
-  const store = await loadStore();
+  const store = await ensureStoreLoaded();
   const user = store.staffUsers.find((u) => u.id === session.userId && u.active);
   if (!user) {
     return {
@@ -73,7 +73,7 @@ export async function requireRiderSession(
       response: NextResponse.json({ error: 'Invalid or expired rider session.' }, { status: 401 }),
     };
   }
-  const store = await loadStore();
+  const store = await ensureStoreLoaded();
   const rider = store.riders.find((r) => r.id === session.riderId && r.active);
   if (!rider) {
     return {
