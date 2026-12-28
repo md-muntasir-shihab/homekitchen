@@ -854,7 +854,6 @@ export default function StorefrontClient({
             activeSlot={activeSlot}
             slotOpen={slotOpen}
             menuItems={store.menuItems}
-            activePromos={store.activePromos || []}
             cart={syncedCart}
             onUpdatePortion={updatePortion}
             onRemoveLine={removeLine}

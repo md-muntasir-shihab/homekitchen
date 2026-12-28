@@ -19,7 +19,6 @@ import {
   type OrderLineItem,
   type OrderRecord,
   type PieceVariant,
-  type PromoCode,
   type RiderAccount,
   type RiderActivityLog,
   type RiderSettlementRecord,
@@ -1671,7 +1670,6 @@ function createSeedState(): StoreState {
     auditLogs,
     historicalMetrics,
     usedTrxIds,
-    promoCodes: [],
     processedClientActions: [],
     schemaVersion: CURRENT_SCHEMA_VERSION,
     version: 1,
@@ -1945,10 +1943,6 @@ function migrateStoreState(state: StoreState): StoreState {
     })),
   }));
 
-  if (!Array.isArray(state.promoCodes)) {
-    state.promoCodes = [];
-  }
-
   return state;
 }
 
@@ -1969,70 +1963,6 @@ export function dhakaDateAndTimeToIso(dateStr: string, hhmm: string): string | n
   const iso = `${dateStr}T${hhmm}:00+06:00`;
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
-
-export function evaluatePromoCode(
-  store: StoreState,
-  rawCode: string | undefined,
-  subtotal: number,
-  phone: string
-):
-  | { ok: true; promo: PromoCode; discountAmount: number }
-  | { ok: false; error: string } {
-  const code = String(rawCode || '').trim().toUpperCase();
-  if (!code) {
-    return { ok: false, error: 'Please enter a promo code.' };
-  }
-  const list = Array.isArray(store.promoCodes) ? store.promoCodes : [];
-  const promo = list.find((p) => p.code.toUpperCase() === code && p.active);
-  if (!promo) {
-    return { ok: false, error: `Promo code "${code}" is invalid or inactive.` };
-  }
-  if (promo.expiresAt) {
-    const expMs = new Date(promo.expiresAt).getTime();
-    if (Number.isFinite(expMs) && expMs < Date.now()) {
-      return { ok: false, error: `Promo code "${code}" has expired.` };
-    }
-  }
-  if (promo.usageLimit && promo.usageLimit > 0 && promo.usedCount >= promo.usageLimit) {
-    return { ok: false, error: `Promo code "${code}" has reached its usage limit.` };
-  }
-  if (subtotal < (promo.minOrderAmount || 0)) {
-    return {
-      ok: false,
-      error: `Minimum order subtotal for "${code}" is ৳${promo.minOrderAmount}.`,
-    };
-  }
-  if (promo.firstOrderOnly && phone) {
-    const profile = store.customers[phone];
-    const hasPriorOrder =
-      (profile && profile.deliveredCount > 0) ||
-      store.orders.some(
-        (o) =>
-          o.customerPhone === phone &&
-          o.orderStatus !== 'cancelled' &&
-          o.orderStatus !== 'rejected'
-      );
-    if (hasPriorOrder) {
-      return { ok: false, error: `Promo code "${code}" is valid for first-time orders only.` };
-    }
-  }
-
-  let discountAmount = 0;
-  if (promo.discountType === 'percent') {
-    discountAmount = Math.round((subtotal * promo.discountValue) / 100);
-    if (promo.maxDiscount && promo.maxDiscount > 0) {
-      discountAmount = Math.min(discountAmount, promo.maxDiscount);
-    }
-  } else {
-    discountAmount = Math.round(promo.discountValue);
-  }
-  discountAmount = Math.max(0, Math.min(subtotal, discountAmount));
-  if (discountAmount <= 0) {
-    return { ok: false, error: `Promo code "${code}" gives no discount on this order.` };
-  }
-
-  return { ok: true, promo, discountAmount };
 }
 
 /**
@@ -2464,8 +2394,7 @@ export function computeOrderPricingServer(
   slotId: string,
   zoneCode: string,
   phone: string,
-  selections: CartSelectionInput[],
-  promoCodeRaw?: string
+  selections: CartSelectionInput[]
 ):
   | {
       ok: true;
@@ -2474,9 +2403,6 @@ export function computeOrderPricingServer(
       items: OrderLineItem[];
       totalBoxes: number;
       subtotal: number;
-      discountAmount: number;
-      promoCode?: string;
-      promoId?: string;
       packagingFee: number;
       deliveryFee: number;
       freeDeliveryApplied: boolean;
@@ -2629,20 +2555,7 @@ export function computeOrderPricingServer(
     zone.freeDeliveryMinBoxes > 0 && totalBoxes >= zone.freeDeliveryMinBoxes;
   const deliveryFee = freeDeliveryApplied ? 0 : zone.deliveryFee;
 
-  let discountAmount = 0;
-  let appliedPromoCode: string | undefined;
-  let appliedPromoId: string | undefined;
-  if (promoCodeRaw && String(promoCodeRaw).trim()) {
-    const promoRes = evaluatePromoCode(store, promoCodeRaw, subtotal, phone);
-    if (!promoRes.ok) {
-      return { ok: false, error: promoRes.error, status: 400 };
-    }
-    discountAmount = promoRes.discountAmount;
-    appliedPromoCode = promoRes.promo.code;
-    appliedPromoId = promoRes.promo.id;
-  }
-
-  const totalAmount = Math.max(0, subtotal - discountAmount + packagingFee + deliveryFee);
+  const totalAmount = Math.max(0, subtotal + packagingFee + deliveryFee);
 
   const profile = store.customers[phone];
   const forceFullAdvance = Boolean(
@@ -2684,9 +2597,6 @@ export function computeOrderPricingServer(
     items,
     totalBoxes,
     subtotal,
-    discountAmount,
-    promoCode: appliedPromoCode,
-    promoId: appliedPromoId,
     packagingFee,
     deliveryFee,
     freeDeliveryApplied,

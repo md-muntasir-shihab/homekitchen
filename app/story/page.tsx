@@ -1,4 +1,5 @@
 import React from 'react';
+import { getBrowserMapsApiKey } from '@/lib/server/maps';
 import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import type { PublicStorePayload } from '@/lib/types';
 import StoryClient from '@/components/story/StoryClient';
@@ -19,10 +20,7 @@ export default async function StoryPage() {
     serverTimeIso: new Date().toISOString(),
   };
 
-  const mapsApiKey =
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.GOOGLE_MAPS_API_KEY ||
-    '';
+  const mapsApiKey = getBrowserMapsApiKey();
 
   return <StoryClient initialData={initialData} mapsApiKey={mapsApiKey} />;
 }

@@ -9,8 +9,10 @@ import {
   CheckCircle2,
   Clock,
   Crosshair,
+  ExternalLink,
   Globe,
   History,
+  Link2,
   ListChecks,
   Loader2,
   LogOut,
@@ -22,10 +24,21 @@ import {
   RotateCcw,
   Route,
   StickyNote,
+  Store,
   Truck,
   Wallet,
   X,
 } from 'lucide-react';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsPinUrl,
+  formatDistance,
+  formatDuration,
+  formatRelativeTime,
+  isGpsStale,
+  isValidCoord,
+  parseCoordsOrMapsUrl,
+} from '@/lib/geo';
 import { banglaToEnglishDigits, formatTaka, parseBanglaInt } from '@/lib/numerals';
 import { getLocalDateStr } from '@/lib/admin-i18n';
 import { useLiveSync } from '@/hooks/useLiveSync';
@@ -78,30 +91,18 @@ interface RouteOptimizationPayload {
   totalDurationSeconds: number;
   encodedPolyline: string;
   travelModeUsed: 'TWO_WHEELER' | 'DRIVE' | 'BICYCLE';
+  source?: 'google_routes' | 'estimated_local';
+  quotaExceeded?: boolean;
+  notice?: string;
   origin: {
     lat: number;
     lng: number;
-    source: 'gps' | 'kitchen';
+    source: 'gps' | 'manual' | 'kitchen';
   };
 }
 
 type RiderTab = 'stops' | 'route' | 'history';
 type DatePreset = 'today' | 'yesterday' | 'last7' | 'all';
-
-function formatDistance(meters: number): string {
-  if (!meters || meters <= 0) return '0 m';
-  if (meters < 1000) return `${Math.round(meters)} m`;
-  return `${(meters / 1000).toFixed(1)} km`;
-}
-
-function formatDuration(seconds: number): string {
-  if (!seconds || seconds <= 0) return '1 min';
-  const mins = Math.max(1, Math.round(seconds / 60));
-  if (mins < 60) return `${mins} min`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h}h ${m}m`;
-}
 
 function toDayKey(date: Date): string {
   return getLocalDateStr(date.toISOString());
@@ -175,15 +176,20 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
   const [returnNote, setReturnNote] = useState('');
   const [returnActionType, setReturnActionType] = useState<'mark_returned' | 'mark_unreachable'>('mark_returned');
 
-  // Explicit Live GPS Sharing state
+  // Explicit Live GPS Sharing & Manual Location Setter state
   const [sharingLiveGps, setSharingLiveGps] = useState(false);
   const [gpsUpdating, setGpsUpdating] = useState(false);
   const [gpsStatusMsg, setGpsStatusMsg] = useState<string | null>(null);
   const [lastGpsSyncIso, setLastGpsSyncIso] = useState<string | null>(null);
+  const [manualLocOpen, setManualLocOpen] = useState(false);
+  const [manualLocInput, setManualLocInput] = useState('');
+  const [manualLocError, setManualLocError] = useState<string | null>(null);
+  const [settingOriginMode, setSettingOriginMode] = useState(false);
+  const [originSourceType, setOriginSourceType] = useState<'gps' | 'manual' | 'kitchen'>('kitchen');
   const watchIdRef = useRef<number | null>(null);
   const lastLocationPostRef = useRef<number>(0);
 
-  // Google Maps Routes API Optimization state
+  // Route Optimization state
   const [travelMode, setTravelMode] = useState<'TWO_WHEELER' | 'BICYCLE' | 'DRIVE'>('TWO_WHEELER');
   const [riderGps, setRiderGps] = useState<{ lat: number; lng: number } | null>(null);
   const [locatingGps, setLocatingGps] = useState(false);
@@ -210,6 +216,18 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
         setData(next);
         if (next.rider.liveLocation?.updatedAt) {
           setLastGpsSyncIso(next.rider.liveLocation.updatedAt);
+        }
+        if (
+          next.rider.liveLocation &&
+          isValidCoord(next.rider.liveLocation.lat, next.rider.liveLocation.lng)
+        ) {
+          setRiderGps((prev) =>
+            prev ?? {
+              lat: next.rider.liveLocation!.lat,
+              lng: next.rider.liveLocation!.lng,
+            }
+          );
+          setOriginSourceType((prev) => (prev === 'manual' ? 'manual' : 'gps'));
         }
       }
     } catch {
@@ -250,18 +268,32 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
               : prev
           );
           if (payload.sharing) {
-            setGpsStatusMsg('Live GPS shared with customers on active deliveries.');
+            setGpsStatusMsg(
+              lang === 'bn'
+                ? 'লোকেশন আপডেট হয়েছে — কাস্টমার ও এডমিন প্যানেলে দেখা যাচ্ছে।'
+                : 'Location updated — visible to customers and admin panel.'
+            );
           } else {
-            setGpsStatusMsg('Live GPS sharing paused.');
+            setGpsStatusMsg(
+              lang === 'bn' ? 'লাইভ GPS শেয়ারিং বিরতিতে রাখা হয়েছে।' : 'Live GPS sharing paused.'
+            );
           }
+        } else {
+          setGpsStatusMsg(
+            lang === 'bn' ? 'লোকেশন সেভ করা যায়নি — আবার চেষ্টা করুন।' : 'Could not save location — please retry.'
+          );
         }
       } catch {
-        setGpsStatusMsg('Could not sync live GPS — check network connection.');
+        setGpsStatusMsg(
+          lang === 'bn'
+            ? 'নেটওয়ার্ক সমস্যার কারণে লোকেশন সিঙ্ক হয়নি।'
+            : 'Could not sync live GPS — check network connection.'
+        );
       } finally {
         setGpsUpdating(false);
       }
     },
-    []
+    [lang]
   );
 
   // Explicit watchPosition lifecycle when Rider toggles Live GPS Sharing ON
@@ -285,6 +317,7 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
       const lat = Number(pos.coords.latitude.toFixed(6));
       const lng = Number(pos.coords.longitude.toFixed(6));
       setRiderGps({ lat, lng });
+      setOriginSourceType('gps');
       void postRiderLocation(token, {
         sharing: true,
         lat,
@@ -296,15 +329,23 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => pushCoords(pos, true),
       () => {
-        setGpsStatusMsg('GPS permission denied — tap "Update Location" to share manually.');
+        setSharingLiveGps(false);
+        setManualLocOpen(true);
+        setGpsStatusMsg(
+          lang === 'bn'
+            ? 'GPS পারমিশন পাওয়া যায়নি — নিচে ম্যাপে ট্যাপ করে বা লিংক পেস্ট করে লোকেশন সেট করুন।'
+            : 'GPS permission denied — tap "Pick on Map" or paste a Maps link below to set your location.'
+        );
       },
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 9000 }
     );
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => pushCoords(pos, false),
       () => {
-        setGpsStatusMsg('Waiting for GPS signal…');
+        setGpsStatusMsg(
+          lang === 'bn' ? 'GPS সিগন্যাল খোঁজা হচ্ছে…' : 'Waiting for GPS signal…'
+        );
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
     );
@@ -315,7 +356,7 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
         watchIdRef.current = null;
       }
     };
-  }, [token, sharingLiveGps, postRiderLocation]);
+  }, [token, sharingLiveGps, postRiderLocation, lang]);
 
   const handleToggleLiveGps = () => {
     if (!token) return;
@@ -324,45 +365,100 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
       void postRiderLocation(token, { sharing: false });
     } else {
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
-        setGpsStatusMsg('Browser GPS unavailable — tap "Ping GPS" to share manually.');
+        setManualLocOpen(true);
+        setGpsStatusMsg(
+          lang === 'bn'
+            ? 'এই ব্রাউজারে GPS নেই — ম্যাপে ট্যাপ বা কোঅর্ডিনেট পেস্ট করে লোকেশন সেট করুন।'
+            : 'Browser GPS unavailable — pick your spot on the map or paste coordinates below.'
+        );
+        return;
       }
       lastLocationPostRef.current = 0;
       setSharingLiveGps(true);
     }
   };
 
+  const handleSetManualLocation = useCallback(
+    (coords: { lat: number; lng: number }, source: 'manual' | 'kitchen' = 'manual') => {
+      if (!token) return;
+      const lat = Number(coords.lat.toFixed(6));
+      const lng = Number(coords.lng.toFixed(6));
+      if (!isValidCoord(lat, lng)) {
+        setManualLocError(
+          lang === 'bn' ? 'সঠিক লোকেশন কোঅর্ডিনেট পাওয়া যায়নি।' : 'Invalid coordinates.'
+        );
+        return;
+      }
+      setManualLocError(null);
+      setRiderGps({ lat, lng });
+      setOriginSourceType(source);
+      setSettingOriginMode(false);
+      setSharingLiveGps(false);
+      lastRouteKeyRef.current = '';
+      void postRiderLocation(token, { sharing: true, lat, lng });
+    },
+    [token, lang, postRiderLocation]
+  );
+
+  const handleApplyManualInput = () => {
+    const parsed = parseCoordsOrMapsUrl(manualLocInput);
+    if (!parsed) {
+      setManualLocError(
+        lang === 'bn'
+          ? 'সঠিক Google Maps লিংক বা Lat, Lng দিন (যেমন: 22.8022, 89.5340)।'
+          : 'Enter a valid Google Maps link or Lat, Lng (e.g. 22.8022, 89.5340).'
+      );
+      return;
+    }
+    setManualLocInput('');
+    setManualLocOpen(false);
+    handleSetManualLocation(parsed, 'manual');
+  };
+
   const handleManualGpsPing = () => {
     if (!token) return;
     setGpsStatusMsg(null);
-    if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      setGpsUpdating(true);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(6));
-          const lng = Number(pos.coords.longitude.toFixed(6));
-          setRiderGps({ lat, lng });
-          setSharingLiveGps(true);
-          void postRiderLocation(token, {
-            sharing: true,
-            lat,
-            lng,
-            accuracy: pos.coords.accuracy,
-          });
-        },
-        () => {
-          // Graceful fallback to last known rider GPS or kitchen base if browser blocks geolocation
-          const fallbackLat = riderGps?.lat ?? data?.rider.liveLocation?.lat ?? data?.brand.baseLat ?? 22.8022;
-          const fallbackLng = riderGps?.lng ?? data?.rider.liveLocation?.lng ?? data?.brand.baseLng ?? 89.534;
-          setSharingLiveGps(true);
-          void postRiderLocation(token, {
-            sharing: true,
-            lat: fallbackLat,
-            lng: fallbackLng,
-          });
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setManualLocOpen(true);
+      setGpsStatusMsg(
+        lang === 'bn'
+          ? 'এই ব্রাউজারে GPS নেই — ম্যাপে ট্যাপ করে বা লিংক পেস্ট করে লোকেশন সেট করুন।'
+          : 'GPS unavailable — set your location manually using the options below.'
       );
+      return;
     }
+    setGpsUpdating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setRiderGps({ lat, lng });
+        setOriginSourceType('gps');
+        setSharingLiveGps(true);
+        lastRouteKeyRef.current = '';
+        void postRiderLocation(token, {
+          sharing: true,
+          lat,
+          lng,
+          accuracy: pos.coords.accuracy,
+        });
+      },
+      (err) => {
+        setGpsUpdating(false);
+        setManualLocOpen(true);
+        const denied = err?.code === 1;
+        setGpsStatusMsg(
+          denied
+            ? lang === 'bn'
+              ? 'লোকেশন পারমিশন বন্ধ — ম্যানুয়ালি ম্যাপ বা লিংক দিয়ে লোকেশন সেট করুন।'
+              : 'Location permission denied — please set your pin manually below.'
+            : lang === 'bn'
+              ? 'GPS সিগন্যাল পাওয়া যায়নি — ম্যানুয়ালি লোকেশন সেট করুন।'
+              : 'Could not read GPS signal — please set your pin manually below.'
+        );
+      },
+      { enableHighAccuracy: true, timeout: 9000 }
+    );
   };
 
   const activeOrders = useMemo(() => {
@@ -396,9 +492,9 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
     .map((o) => `${o.id}:${o.lat.toFixed(5)},${o.lng.toFixed(5)}`)
     .join('|');
 
-  const originLat = riderGps?.lat ?? data?.brand.baseLat ?? 22.8022;
-  const originLng = riderGps?.lng ?? data?.brand.baseLng ?? 89.534;
-  const originSource: 'gps' | 'kitchen' = riderGps ? 'gps' : 'kitchen';
+  const originLat = riderGps?.lat ?? data?.rider.liveLocation?.lat ?? data?.brand.baseLat ?? 22.8022;
+  const originLng = riderGps?.lng ?? data?.rider.liveLocation?.lng ?? data?.brand.baseLng ?? 89.534;
+  const originSource: 'gps' | 'manual' | 'kitchen' = riderGps ? originSourceType : 'kitchen';
 
   const requestRouteOptimization = useCallback(
     async (
@@ -408,7 +504,7 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
       mode: 'TWO_WHEELER' | 'BICYCLE' | 'DRIVE',
       force = false
     ) => {
-      const key = `${activeOrderSignature}::${oLat.toFixed(4)},${oLng.toFixed(4)}::${mode}`;
+      const key = `${activeOrderSignature}::${oLat.toFixed(4)},${oLng.toFixed(4)}::${mode}::${originSource}`;
       if (!force && lastRouteKeyRef.current === key) return;
       lastRouteKeyRef.current = key;
 
@@ -425,36 +521,34 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           body: JSON.stringify({
             originLat: oLat,
             originLng: oLng,
+            originSource,
             travelMode: mode,
           }),
         });
 
         const json = await res.json();
-        if (res.status === 429 || json?.quotaExceeded) {
+        if (json?.quotaExceeded) {
           emitGmpQuotaExceeded();
-          setRouteError(
-            'Google Maps route quota reached. You can still follow individual stop pins below.'
-          );
-          return;
         }
         if (!res.ok) {
           setRouteError(json.error || 'Could not calculate optimized route right now.');
           return;
         }
         setRouteData(json as RouteOptimizationPayload);
+        setRouteError(json.notice || null);
       } catch {
         setRouteError('Network error while optimizing delivery sequence.');
       } finally {
         setOptimizingRoute(false);
       }
     },
-    [activeOrderSignature]
+    [activeOrderSignature, originSource]
   );
 
   // Auto-optimize route when active orders, origin, or travel mode change
   useEffect(() => {
     if (!token || !activeOrderSignature) return;
-    const key = `${activeOrderSignature}::${originLat.toFixed(4)},${originLng.toFixed(4)}::${travelMode}`;
+    const key = `${activeOrderSignature}::${originLat.toFixed(4)},${originLng.toFixed(4)}::${travelMode}::${originSource}`;
     if (lastRouteKeyRef.current === key) return;
     lastRouteKeyRef.current = key;
 
@@ -469,24 +563,20 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ originLat, originLng, travelMode }),
+          body: JSON.stringify({ originLat, originLng, originSource, travelMode }),
           signal: controller.signal,
         });
         const json = await res.json();
         if (cancelled) return;
-        if (res.status === 429 || json?.quotaExceeded) {
+        if (json?.quotaExceeded) {
           emitGmpQuotaExceeded();
-          setRouteError(
-            'Google Maps route quota reached. You can still follow individual stop pins below.'
-          );
-          return;
         }
         if (!res.ok) {
           setRouteError(json.error || 'Could not calculate optimized route right now.');
           return;
         }
-        setRouteError(null);
         setRouteData(json as RouteOptimizationPayload);
+        setRouteError(json.notice || null);
       } catch (err) {
         if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) return;
         setRouteError('Network error while optimizing delivery sequence.');
@@ -498,7 +588,7 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
       cancelled = true;
       controller.abort();
     };
-  }, [token, activeOrderSignature, originLat, originLng, travelMode]);
+  }, [token, activeOrderSignature, originLat, originLng, travelMode, originSource]);
 
   const handleLiveRiderSync = useCallback(() => {
     if (token) void fetchOrders(token);
@@ -513,7 +603,12 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
   const handleUseMyGps = () => {
     setRouteError(null);
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setRouteError('GPS geolocation is not supported on this device.');
+      setManualLocOpen(true);
+      setRouteError(
+        lang === 'bn'
+          ? 'GPS পাওয়া যায়নি — ম্যাপে ট্যাপ করে আপনার অবস্থান সেট করুন।'
+          : 'GPS unavailable on this device — tap the map or set your pin manually.'
+      );
       return;
     }
     setLocatingGps(true);
@@ -523,15 +618,29 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
         const nextLat = Number(pos.coords.latitude.toFixed(6));
         const nextLng = Number(pos.coords.longitude.toFixed(6));
         setRiderGps({ lat: nextLat, lng: nextLng });
-        if (token && activeOrders.length > 0) {
-          void requestRouteOptimization(token, nextLat, nextLng, travelMode, true);
+        setOriginSourceType('gps');
+        if (token) {
+          void postRiderLocation(token, {
+            sharing: true,
+            lat: nextLat,
+            lng: nextLng,
+            accuracy: pos.coords.accuracy,
+          });
+          if (activeOrders.length > 0) {
+            void requestRouteOptimization(token, nextLat, nextLng, travelMode, true);
+          }
         }
       },
       () => {
         setLocatingGps(false);
-        setRouteError('Location permission denied — optimizing from Kitchen Base instead.');
+        setSettingOriginMode(true);
+        setRouteError(
+          lang === 'bn'
+            ? 'GPS পারমিশন বন্ধ — ম্যাপে ট্যাপ করে আপনার অবস্থান দিন অথবা লিংক পেস্ট করুন।'
+            : 'Location permission denied — tap directly on the map to set your start position.'
+        );
       },
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 9000 }
     );
   };
 
@@ -912,87 +1021,196 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           </section>
         )}
 
-        {/* Explicit Live GPS Sharing Control Card (visible on Stops & Route tabs) */}
+        {/* Enhanced Rider Location & Live GPS Control Card */}
         {activeTab !== 'history' && (
           <section
-            className={`rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            className={`rounded-2xl border p-3.5 space-y-3 ${
               isLiveSharingActive
                 ? 'bg-emerald-50/70 border-emerald-200'
                 : 'bg-white border-slate-200'
             }`}
           >
-            <div className="flex items-start gap-2.5 min-w-0">
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                  isLiveSharingActive
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                <Radio className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-900">
-                  {isLiveSharingActive
-                    ? lang === 'bn'
-                      ? 'লাইভ GPS চালু আছে'
-                      : 'Live GPS Sharing Active'
-                    : lang === 'bn'
-                      ? 'কাস্টমারের সাথে লাইভ GPS শেয়ার করুন'
-                      : 'Share Live GPS with Customers'}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    isLiveSharingActive
+                      ? 'bg-emerald-700 text-white'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  <Radio className={`w-4 h-4 ${isLiveSharingActive ? 'animate-pulse' : ''}`} />
                 </div>
-                <p className="text-[11px] text-slate-600 mt-0.5">
-                  {gpsStatusMsg ||
-                    (isLiveSharingActive
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-bold text-slate-900">
+                      {isLiveSharingActive
+                        ? lang === 'bn'
+                          ? originSource === 'manual'
+                            ? 'পিন লোকেশন শেয়ার হচ্ছে'
+                            : 'লাইভ GPS চালু আছে'
+                          : originSource === 'manual'
+                            ? 'Pinned Location Active'
+                            : 'Live GPS Sharing Active'
+                        : lang === 'bn'
+                          ? 'আপনার লোকেশন সেট ও শেয়ার করুন'
+                          : 'Set & Share Your Location'}
+                    </span>
+                    {data?.rider.liveLocation?.accuracy !== undefined && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                        ±{data.rider.liveLocation.accuracy}m
+                      </span>
+                    )}
+                    {lastGpsSyncIso && isGpsStale(lastGpsSyncIso, 10) && (
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
+                        {lang === 'bn' ? 'পুরোনো পিন' : 'Stale'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    {gpsStatusMsg ||
+                      (isLiveSharingActive
+                        ? lang === 'bn'
+                          ? `কাস্টমার ও এডমিন দেখছেন (${originLat.toFixed(4)}, ${originLng.toFixed(4)})${
+                              lastGpsSyncIso ? ` · ${formatRelativeTime(lastGpsSyncIso, lang)}` : ''
+                            }`
+                          : `Shared (${originLat.toFixed(4)}, ${originLng.toFixed(4)})${
+                              lastGpsSyncIso ? ` · ${formatRelativeTime(lastGpsSyncIso, lang)}` : ''
+                            }`
+                        : lang === 'bn'
+                          ? 'ডেলিভারির সময় GPS চালু করুন অথবা ম্যানুয়ালি ম্যাপে আপনার অবস্থান পিন করুন।'
+                          : 'Enable GPS while delivering, or pin your position manually on the map.')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setManualLocOpen((prev) => !prev)}
+                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                    manualLocOpen
+                      ? 'bg-amber-50 border-amber-400 text-amber-950'
+                      : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 text-amber-700" />
+                  <span>{lang === 'bn' ? 'ম্যানুয়াল' : 'Set Pin'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={gpsUpdating}
+                  onClick={handleManualGpsPing}
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {gpsUpdating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Crosshair className="w-3.5 h-3.5 text-amber-700" />
+                  )}
+                  <span>{lang === 'bn' ? 'পিং GPS' : 'Ping'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={gpsUpdating}
+                  onClick={handleToggleLiveGps}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 ${
+                    isLiveSharingActive
+                      ? 'bg-slate-900 hover:bg-slate-800 text-white'
+                      : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                  }`}
+                >
+                  <span>
+                    {isLiveSharingActive
                       ? lang === 'bn'
-                        ? `চলমান অর্ডারের কাস্টমাররা আপনার অবস্থান লাইভ দেখছেন${
-                            lastGpsSyncIso ? ` · আপডেট ${formatShortTime(lastGpsSyncIso)}` : ''
-                          }।`
-                        : `Customers on active stops can track you live${
-                            lastGpsSyncIso ? ` · Updated ${formatShortTime(lastGpsSyncIso)}` : ''
-                          }.`
+                        ? 'বিরতি'
+                        : 'Pause'
                       : lang === 'bn'
-                        ? 'ডেলিভারির সময় চালু রাখুন যাতে কাস্টমার ম্যাপে আপনার অবস্থান দেখতে পান।'
-                        : 'Turn ON while delivering so customers see your live pin on their tracker map.')}
-                </p>
+                        ? 'GPS চালু'
+                        : 'Start GPS'}
+                  </span>
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={gpsUpdating}
-                onClick={handleManualGpsPing}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                {gpsUpdating ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Crosshair className="w-3.5 h-3.5 text-amber-700" />
-                )}
-                <span>{lang === 'bn' ? 'লোকেশন পিং' : 'Ping GPS'}</span>
-              </button>
-              <button
-                type="button"
-                disabled={gpsUpdating}
-                onClick={handleToggleLiveGps}
-                className={`min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 ${
-                  isLiveSharingActive
-                    ? 'bg-slate-900 hover:bg-slate-800 text-white'
-                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                }`}
-              >
-                <span>
-                  {isLiveSharingActive
-                    ? lang === 'bn'
-                      ? 'GPS বিরতি'
-                      : 'Pause GPS'
-                    : lang === 'bn'
-                      ? 'GPS চালু করুন'
-                      : 'Start Live GPS'}
-                </span>
-              </button>
-            </div>
+            {/* Expandable Manual Location Setter */}
+            {manualLocOpen && (
+              <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('route');
+                      setSettingOriginMode(true);
+                      setManualLocOpen(false);
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Crosshair className="w-3.5 h-3.5" />
+                    <span>{lang === 'bn' ? 'ম্যাপে ট্যাপ করে বসান' : 'Pick on Map'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSetManualLocation(
+                        {
+                          lat: data?.brand.baseLat ?? 22.8022,
+                          lng: data?.brand.baseLng ?? 89.534,
+                        },
+                        'kitchen'
+                      );
+                      setManualLocOpen(false);
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Store className="w-3.5 h-3.5 text-amber-700" />
+                    <span>{lang === 'bn' ? 'কিচেন বেস (KU)' : 'Use Kitchen Base'}</span>
+                  </button>
+                  {isValidCoord(originLat, originLng) && (
+                    <a
+                      href={buildGoogleMapsPinUrl(originLat, originLng)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1"
+                    >
+                      <span>{lang === 'bn' ? 'বর্তমান পিন দেখুন' : 'View Pin'}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={manualLocInput}
+                      onChange={(e) => setManualLocInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyManualInput();
+                        }
+                      }}
+                      placeholder={
+                        lang === 'bn'
+                          ? 'Google Maps লিংক বা 22.8022, 89.5340 পেস্ট করুন'
+                          : 'Paste Google Maps link or 22.8022, 89.5340'
+                      }
+                      className="w-full min-h-[42px] pl-9 pr-3 py-1.5 text-base sm:text-xs bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleApplyManualInput}
+                    className="min-h-[42px] px-4 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold cursor-pointer shrink-0"
+                  >
+                    {lang === 'bn' ? 'লোকেশন সেট' : 'Save Pin'}
+                  </button>
+                </div>
+                {manualLocError && <p className="text-[11px] text-red-700">{manualLocError}</p>}
+              </div>
+            )}
           </section>
         )}
 
@@ -1014,52 +1232,109 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
           <section className="space-y-3">
             {activeOrders.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">
-                No active delivery stops on your route right now.
+                {lang === 'bn'
+                  ? 'এই মুহূর্তে কোনো অ্যাক্টিভ ডেলিভারি স্টপ নেই।'
+                  : 'No active delivery stops on your route right now.'}
               </div>
             ) : (
               <>
                 <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div>
-                      <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 font-bn">
-                        <Route className="w-4 h-4 text-amber-700" />
-                        <span>দ্রুততম ডেলিভারি রুট সিরিয়াল (Fastest Route)</span>
-                      </h2>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Origin:{' '}
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 font-bn">
+                          <Route className="w-4 h-4 text-amber-700" />
+                          <span>
+                            {lang === 'bn'
+                              ? 'রিকমেন্ডেড ডেলিভারি পাথ'
+                              : 'Recommended Delivery Path'}
+                          </span>
+                        </h2>
+                        {routeData && (
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                              routeData.source === 'google_routes'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-teal-50 text-teal-800 border border-teal-200'
+                            }`}
+                          >
+                            {routeData.source === 'google_routes'
+                              ? 'Google Traffic'
+                              : lang === 'bn'
+                                ? 'স্মার্ট এস্টিমেট'
+                                : 'Estimated Shortest'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500">
+                        {lang === 'bn' ? 'শুরু:' : 'Origin:'}{' '}
                         <span className="font-semibold text-slate-700">
-                          {originSource === 'gps' ? 'My Live GPS' : 'Kitchen Base (KU Gate)'}
+                          {originSource === 'gps'
+                            ? lang === 'bn'
+                              ? 'লাইভ GPS'
+                              : 'My Live GPS'
+                            : originSource === 'manual'
+                              ? lang === 'bn'
+                                ? 'ম্যানুয়াল পিন'
+                                : 'Manual Pin'
+                              : lang === 'bn'
+                                ? 'কিচেন বেস (KU Gate)'
+                                : 'Kitchen Base (KU Gate)'}
                         </span>
                         {routeData && (
                           <>
                             {' · '}
                             <span className="font-mono font-semibold text-amber-800">
-                              {formatDistance(routeData.totalDistanceMeters)}
+                              {formatDistance(routeData.totalDistanceMeters, lang)}
                             </span>
                             {' · '}
                             <span className="font-mono font-semibold text-slate-800">
-                              ~{formatDuration(routeData.totalDurationSeconds)}
+                              ~{formatDuration(routeData.totalDurationSeconds, lang)}
                             </span>
                           </>
                         )}
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleUseMyGps}
-                      disabled={locatingGps || optimizingRoute}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 font-bn"
-                    >
-                      {locatingGps || optimizingRoute ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Crosshair className="w-3.5 h-3.5" />
-                      )}
-                      <span>আমার লোকেশন থেকে সাজান</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSettingOriginMode((prev) => !prev)}
+                        className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          settingOriginMode
+                            ? 'bg-emerald-700 border-emerald-700 text-white'
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>
+                          {settingOriginMode
+                            ? lang === 'bn'
+                              ? 'বাতিল'
+                              : 'Cancel Tap'
+                            : lang === 'bn'
+                              ? 'ম্যাপে পিন দিন'
+                              : 'Tap My Spot'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleUseMyGps}
+                        disabled={locatingGps || optimizingRoute}
+                        className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 font-bn"
+                      >
+                        {locatingGps || optimizingRoute ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Crosshair className="w-3.5 h-3.5" />
+                        )}
+                        <span>{lang === 'bn' ? 'আমার GPS থেকে সাজান' : 'Sort from My GPS'}</span>
+                      </button>
+                    </div>
                   </div>
 
+                  {/* Full Multi-Stop Navigation Button + Mode Switch */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
                     <div className="flex items-center gap-1.5">
                       {(
@@ -1089,21 +1364,38 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
                       })}
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={optimizingRoute}
-                      onClick={() =>
-                        void requestRouteOptimization(token, originLat, originLng, travelMode, true)
-                      }
-                      className="min-h-[36px] px-2.5 text-xs font-semibold text-amber-800 hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${optimizingRoute ? 'animate-spin' : ''}`} />
-                      <span>Recalculate</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={optimizingRoute}
+                        onClick={() =>
+                          void requestRouteOptimization(token, originLat, originLng, travelMode, true)
+                        }
+                        className="min-h-[36px] px-2.5 text-xs font-semibold text-amber-800 hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${optimizingRoute ? 'animate-spin' : ''}`} />
+                        <span>{lang === 'bn' ? 'রি-ক্যালকুলেট' : 'Recalculate'}</span>
+                      </button>
+
+                      <a
+                        href={buildGoogleMapsDirectionsUrl(
+                          { lat: originLat, lng: originLng },
+                          mapStops,
+                          travelMode
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      >
+                        <Navigation className="w-3.5 h-3.5" />
+                        <span>{lang === 'bn' ? 'Google Maps-এ পুরো রুট' : 'Start Full Route'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   </div>
 
                   {routeError && (
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
                       {routeError}
                     </div>
                   )}
@@ -1114,57 +1406,94 @@ export default function RiderClient({ mapsApiKey }: { mapsApiKey: string }) {
                   origin={{
                     lat: originLat,
                     lng: originLng,
-                    label: originSource === 'gps' ? 'My Location' : 'Kitchen',
+                    label:
+                      originSource === 'gps'
+                        ? 'My GPS'
+                        : originSource === 'manual'
+                          ? 'My Pin'
+                          : 'Kitchen',
                   }}
                   stops={mapStops}
                   encodedPolyline={routeData?.encodedPolyline ?? ''}
+                  routeSource={routeData?.source ?? 'estimated_local'}
+                  travelMode={travelMode}
                   selectedOrderId={selectedOrderId}
                   onSelectOrder={setSelectedOrderId}
+                  settingOriginMode={settingOriginMode}
+                  onPickOrigin={(coords) => handleSetManualLocation(coords, 'manual')}
                 />
 
-                {/* Quick stop list jump buttons under map */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                {/* Ordered Stop Sequence Cards */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">
-                      Tap a Stop to Complete Delivery
+                      {lang === 'bn'
+                        ? 'প্রস্তাবিত সিরিয়াল (ট্যাপ করে ডেলিভারি শেষ করুন)'
+                        : 'Recommended Order (Tap to Complete)'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setActiveTab('stops')}
                       className="text-xs font-semibold text-amber-800 hover:underline cursor-pointer"
                     >
-                      Open All Stops →
+                      {lang === 'bn' ? 'সব স্টপ →' : 'All Stops →'}
                     </button>
                   </div>
                   <div className="space-y-1.5">
-                    {orderedActiveEntries.map((entry) => (
-                      <button
-                        key={entry.order.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedOrderId(entry.order.id);
-                          setActiveTab('stops');
-                        }}
-                        className="w-full min-h-[46px] px-3 py-2 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/70 flex items-center justify-between gap-2 text-left cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-7 h-7 rounded-lg bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                            #{entry.serial}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-900 truncate">
-                              {entry.order.boxToken} · {entry.order.customerName}
+                    {orderedActiveEntries.map((entry) => {
+                      const navOneUrl = buildGoogleMapsDirectionsUrl(
+                        { lat: originLat, lng: originLng },
+                        [{ lat: entry.order.lat, lng: entry.order.lng }],
+                        travelMode
+                      );
+                      return (
+                        <div
+                          key={entry.order.id}
+                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-slate-50/70 flex items-center justify-between gap-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedOrderId(entry.order.id);
+                              setActiveTab('stops');
+                            }}
+                            className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <span className="w-7 h-7 rounded-lg bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                              #{entry.serial}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-slate-900 truncate">
+                                {entry.order.boxToken} · {entry.order.customerName}
+                              </div>
+                              <div className="text-[11px] text-slate-500 truncate">
+                                {entry.order.messAddress}
+                                {entry.legDistanceMeters !== undefined
+                                  ? ` · ${formatDistance(entry.legDistanceMeters, lang)} (~${formatDuration(
+                                      entry.legDurationSeconds ?? 0,
+                                      lang
+                                    )})`
+                                  : ''}
+                              </div>
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate">
-                              {entry.order.messAddress}
-                            </div>
+                          </button>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs font-mono font-bold text-slate-900 hidden sm:inline">
+                              {formatTaka(entry.order.codDue)}
+                            </span>
+                            <a
+                              href={navOneUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="min-h-[34px] px-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-semibold inline-flex items-center gap-1"
+                            >
+                              <Navigation className="w-3 h-3" />
+                              <span>Go</span>
+                            </a>
                           </div>
                         </div>
-                        <span className="text-xs font-mono font-bold text-slate-900 shrink-0">
-                          {formatTaka(entry.order.codDue)}
-                        </span>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </>

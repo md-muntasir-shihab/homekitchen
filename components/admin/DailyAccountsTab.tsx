@@ -727,7 +727,7 @@ export default function DailyAccountsTab({
           )}
           {finance.totalDiscounts > 0 && (
             <span className="text-indigo-700 font-semibold">
-              · Promos: -{formatTaka(finance.totalDiscounts)}
+              · {lang === 'bn' ? 'পূর্বের ছাড়:' : 'Past Discounts:'} -{formatTaka(finance.totalDiscounts)}
             </span>
           )}
           {finance.codShortfall > 0 && (

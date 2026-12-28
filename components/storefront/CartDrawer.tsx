@@ -18,7 +18,6 @@ import {
   Plus,
   RotateCcw,
   ShoppingBag,
-  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -47,7 +46,6 @@ import {
   type MfsProvider,
   type OrderRecord,
   type PhoneRiskResponse,
-  type PublicPromoSummary,
 } from '@/lib/types';
 import DeliveryPinPicker from '@/components/maps/DeliveryPinPicker';
 import { downloadOrderInvoicePng } from '@/lib/invoice-png';
@@ -102,7 +100,6 @@ interface CartDrawerProps {
   activeSlot: MealSlot | null;
   slotOpen?: boolean;
   menuItems?: MenuItem[];
-  activePromos?: PublicPromoSummary[];
   cart: CartLine[];
   onUpdatePortion: (key: string, nextPortion: number) => void;
   onRemoveLine: (key: string) => void;
@@ -120,7 +117,6 @@ export default function CartDrawer({
   activeSlot,
   slotOpen = true,
   menuItems = [],
-  activePromos = [],
   cart,
   onUpdatePortion,
   onRemoveLine,
@@ -165,20 +161,6 @@ export default function CartDrawer({
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [portionDrafts, setPortionDrafts] = useState<Record<string, string>>({});
-
-  // Promo Code State
-  const [promoInput, setPromoInput] = useState('');
-  const [promoBusy, setPromoBusy] = useState(false);
-  const [promoError, setPromoError] = useState<string | null>(null);
-  const [appliedPromo, setAppliedPromo] = useState<{
-    code: string;
-    discountType: 'fixed' | 'percent';
-    discountValue: number;
-    maxDiscount?: number;
-    discountAmount: number;
-    descriptionEn: string;
-    descriptionBn: string;
-  } | null>(null);
 
   // Lock body scroll while drawer is open
   useEffect(() => {
@@ -282,19 +264,7 @@ export default function CartDrawer({
     const freeMin = selectedZone?.freeDeliveryMinBoxes ?? 3;
     const freeDeliveryApplied = totalBoxes > 0 && freeMin > 0 && totalBoxes >= freeMin;
     const deliveryFee = cart.length === 0 ? 0 : freeDeliveryApplied ? 0 : (selectedZone?.deliveryFee ?? 20);
-    let discountAmount = 0;
-    if (appliedPromo && subtotal > 0) {
-      if (appliedPromo.discountType === 'percent') {
-        discountAmount = Math.round((subtotal * appliedPromo.discountValue) / 100);
-        if (appliedPromo.maxDiscount && appliedPromo.maxDiscount > 0) {
-          discountAmount = Math.min(discountAmount, appliedPromo.maxDiscount);
-        }
-      } else {
-        discountAmount = Math.round(appliedPromo.discountValue);
-      }
-      discountAmount = Math.max(0, Math.min(subtotal, discountAmount));
-    }
-    const totalAmount = Math.max(0, subtotal - discountAmount + packagingFee + deliveryFee);
+    const totalAmount = Math.max(0, subtotal + packagingFee + deliveryFee);
     const boxesToFree = freeMin > 0 ? Math.max(0, freeMin - totalBoxes) : 0;
 
     let advanceRequired = 0;
@@ -327,7 +297,6 @@ export default function CartDrawer({
 
     return {
       subtotal,
-      discountAmount,
       packagingFee,
       deliveryFee,
       freeDeliveryApplied,
@@ -337,43 +306,7 @@ export default function CartDrawer({
       advanceRequired,
       codDue,
     };
-  }, [cart, selectedZone, brand.advancePolicy, phoneCheck, advancePaidInput, appliedPromo]);
-
-  const handleApplyPromo = async (codeOverride?: string) => {
-    const code = (codeOverride ?? promoInput).trim().toUpperCase();
-    if (!code) return;
-    setPromoBusy(true);
-    setPromoError(null);
-    try {
-      const qs = new URLSearchParams({
-        code,
-        subtotal: String(accounting.subtotal),
-        phone: normalizeBdPhone(customerPhone),
-      });
-      const res = await fetch(`/api/public/promo-check?${qs.toString()}`, { cache: 'no-store' });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setAppliedPromo(null);
-        setPromoError(json.error || (lang === 'bn' ? 'কোডটি প্রযোজ্য নয়।' : 'Promo code is not valid.'));
-        return;
-      }
-      const matchedPublic = activePromos.find((p) => p.code.toUpperCase() === code);
-      setAppliedPromo({
-        code: json.code,
-        discountType: json.discountType,
-        discountValue: json.discountValue,
-        maxDiscount: matchedPublic?.maxDiscount,
-        discountAmount: json.discountAmount,
-        descriptionEn: json.descriptionEn,
-        descriptionBn: json.descriptionBn,
-      });
-      setPromoInput(json.code);
-    } catch {
-      setPromoError(lang === 'bn' ? 'যাচাই করা যায়নি।' : 'Could not check promo code.');
-    } finally {
-      setPromoBusy(false);
-    }
-  };
+  }, [cart, selectedZone, brand.advancePolicy, phoneCheck, advancePaidInput]);
 
   const activeMfsAccounts = useMemo(
     () => brand.mfsAccounts.filter((a) => a.active),
@@ -459,7 +392,6 @@ export default function CartDrawer({
           lat: pinCoords.lat,
           lng: pinCoords.lng,
           idempotencyKey,
-          promoCode: appliedPromo?.code || undefined,
           mfsProvider: accounting.advanceRequired > 0 ? mfsProvider : undefined,
           mfsSenderNumber:
             accounting.advanceRequired > 0
@@ -491,9 +423,6 @@ export default function CartDrawer({
       setStep('confirmed');
       setMfsTrxId('');
       setDeliveryNote('');
-      setAppliedPromo(null);
-      setPromoInput('');
-      setPromoError(null);
       try {
         window.localStorage.setItem(
           LAST_ORDER_STORAGE_KEY,
@@ -1043,69 +972,6 @@ export default function CartDrawer({
                         )}
                   </div>
 
-                  {/* Promo Code Input */}
-                  <div className="bg-amber-50/45 border border-amber-200/80 rounded-2xl p-3.5 space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                      <Tag className="w-3.5 h-3.5 text-amber-700" />
-                      <span className={lang === 'bn' ? 'font-bn' : ''}>
-                        {lang === 'bn' ? 'প্রোমো কোড আছে?' : 'Have a Promo Code?'}
-                      </span>
-                    </div>
-                    {appliedPromo ? (
-                      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                        <div className="min-w-0">
-                          <span className="font-mono font-bold text-emerald-900">{appliedPromo.code}</span>
-                          <span className="ml-2 text-emerald-700 font-semibold font-mono">
-                            -{formatTaka(accounting.discountAmount, lang)}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAppliedPromo(null);
-                            setPromoError(null);
-                          }}
-                          className="text-[11px] font-semibold text-red-700 hover:underline cursor-pointer shrink-0"
-                        >
-                          {lang === 'bn' ? 'বাদ দিন' : 'Remove'}
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={promoInput}
-                          onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                          placeholder={lang === 'bn' ? 'কোড লিখুন (যেমন KU30)' : 'Enter code (e.g. KU30)'}
-                          className="flex-1 min-h-[40px] px-3 py-1.5 text-base sm:text-xs font-mono uppercase bg-white border border-slate-200 rounded-xl"
-                        />
-                        <button
-                          type="button"
-                          disabled={promoBusy || !promoInput.trim()}
-                          onClick={() => void handleApplyPromo()}
-                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-45"
-                        >
-                          {promoBusy ? '…' : lang === 'bn' ? 'এপ্লাই' : 'Apply'}
-                        </button>
-                      </div>
-                    )}
-                    {promoError && <p className="text-[11px] text-red-700 font-medium">{promoError}</p>}
-                    {!appliedPromo && activePromos.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {activePromos.slice(0, 3).map((p) => (
-                          <button
-                            key={p.code}
-                            type="button"
-                            onClick={() => void handleApplyPromo(p.code)}
-                            className="px-2 py-1 rounded-lg border border-amber-300/80 bg-white hover:bg-amber-50 text-[11px] font-mono font-semibold text-amber-900 cursor-pointer"
-                          >
-                            {p.code} · {p.discountType === 'percent' ? `${p.discountValue}%` : formatTaka(p.discountValue, lang)}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
                   {/* Transparent Accounting Breakdown */}
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
                     <div className="flex justify-between text-slate-600">
@@ -1114,16 +980,6 @@ export default function CartDrawer({
                         {formatTaka(accounting.subtotal, lang)}
                       </span>
                     </div>
-                    {accounting.discountAmount > 0 && (
-                      <div className="flex justify-between text-emerald-700 font-semibold">
-                        <span className={lang === 'bn' ? 'font-bn' : ''}>
-                          {lang === 'bn' ? `প্রোমো ছাড় (${appliedPromo?.code})` : `Promo Discount (${appliedPromo?.code})`}
-                        </span>
-                        <span className="font-mono tabular-nums">
-                          -{formatTaka(accounting.discountAmount, lang)}
-                        </span>
-                      </div>
-                    )}
                     <div className="flex justify-between text-slate-600">
                       <span className={lang === 'bn' ? 'font-bn' : ''}>{t.packaging}</span>
                       <span className="font-mono tabular-nums font-medium text-slate-900">
@@ -1400,16 +1256,6 @@ export default function CartDrawer({
 
                   {/* Compact Summary on Checkout */}
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                    {accounting.discountAmount > 0 && (
-                      <div className="flex justify-between text-emerald-700 font-semibold">
-                        <span className={lang === 'bn' ? 'font-bn' : ''}>
-                          {lang === 'bn' ? `প্রোমো ছাড় (${appliedPromo?.code})` : `Promo (${appliedPromo?.code})`}
-                        </span>
-                        <span className="font-mono tabular-nums">
-                          -{formatTaka(accounting.discountAmount, lang)}
-                        </span>
-                      </div>
-                    )}
                     <div className="flex justify-between font-bold text-slate-900">
                       <span className={lang === 'bn' ? 'font-bn' : ''}>{t.grandTotal}</span>
                       <span className="font-mono tabular-nums">

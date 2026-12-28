@@ -74,13 +74,6 @@ export async function POST(
       );
     }
 
-    if (order.promoCode && Array.isArray(store.promoCodes)) {
-      const promoRef = store.promoCodes.find(
-        (p) => p.code.toUpperCase() === order.promoCode!.toUpperCase()
-      );
-      if (promoRef) promoRef.usedCount = Math.max(0, (promoRef.usedCount || 0) - 1);
-    }
-
     pushNotification(store, {
       type: 'student_cancelled',
       title: `Student Self-Cancelled (${order.boxToken})`,

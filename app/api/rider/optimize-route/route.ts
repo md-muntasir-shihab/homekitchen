@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { isValidCoord, optimizeStopsNearestNeighbor } from '@/lib/geo';
 import { requireRiderSession } from '@/lib/server/guards';
+import { getServerRoutesApiKey } from '@/lib/server/maps';
 import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
@@ -40,34 +42,44 @@ async function callComputeRoutes(
   route: RoutesApiRoute | null;
   errorText?: string;
 }> {
-  const response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Goog-Api-Key': apiKey,
-      'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
-      'X-Goog-FieldMask': fieldMask,
-    },
-    body: JSON.stringify(body),
-    cache: 'no-store',
-  });
+  try {
+    const response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+        'X-Goog-FieldMask': fieldMask,
+      },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    });
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    const quotaExceeded =
-      response.status === 429 || errorText.includes('RESOURCE_EXHAUSTED');
+    if (!response.ok) {
+      const errorText = await response.text();
+      const quotaExceeded =
+        response.status === 429 || errorText.includes('RESOURCE_EXHAUSTED');
+      return {
+        ok: false,
+        status: response.status,
+        quotaExceeded,
+        route: null,
+        errorText: errorText.slice(0, 300),
+      };
+    }
+
+    const json = (await response.json()) as { routes?: RoutesApiRoute[] };
+    const route = Array.isArray(json.routes) && json.routes.length > 0 ? json.routes[0] : null;
+    return { ok: Boolean(route), status: 200, quotaExceeded: false, route };
+  } catch (err) {
     return {
       ok: false,
-      status: response.status,
-      quotaExceeded,
+      status: 0,
+      quotaExceeded: false,
       route: null,
-      errorText: errorText.slice(0, 300),
+      errorText: err instanceof Error ? err.message : 'Network error calling Routes API',
     };
   }
-
-  const json = (await response.json()) as { routes?: RoutesApiRoute[] };
-  const route = Array.isArray(json.routes) && json.routes.length > 0 ? json.routes[0] : null;
-  return { ok: Boolean(route), status: 200, quotaExceeded: false, route };
 }
 
 export async function POST(req: Request) {
@@ -75,23 +87,11 @@ export async function POST(req: Request) {
   const auth = await requireRiderSession(req);
   if (!auth.ok) return auth.response;
 
-  const apiKey = (
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
-    ''
-  ).trim();
-
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'Google Maps API key is not configured on the server.' },
-      { status: 503 }
-    );
-  }
-
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const store = getStore();
     const riderId = auth.session.riderId;
+    const rider = store.riders.find((r) => r.id === riderId) ?? null;
 
     const activeOrders = store.orders
       .filter(
@@ -101,36 +101,103 @@ export async function POST(req: Request) {
       )
       .slice(0, 25);
 
-    if (activeOrders.length === 0) {
-      return NextResponse.json({
-        orderedStops: [],
-        totalDistanceMeters: 0,
-        totalDurationSeconds: 0,
-        encodedPolyline: '',
-        travelModeUsed: 'TWO_WHEELER',
-        origin: {
-          lat: store.brand.baseLat,
-          lng: store.brand.baseLng,
-          source: 'kitchen',
-        },
-      });
-    }
-
     const rawLat = Number(body.originLat);
     const rawLng = Number(body.originLng);
-    const hasCustomOrigin =
-      Number.isFinite(rawLat) &&
-      Number.isFinite(rawLng) &&
-      rawLat >= 20 &&
-      rawLat <= 27 &&
-      rawLng >= 88 &&
-      rawLng <= 93;
+    const hasCustomOrigin = isValidCoord(rawLat, rawLng);
 
-    const originLat = hasCustomOrigin ? rawLat : store.brand.baseLat;
-    const originLng = hasCustomOrigin ? rawLng : store.brand.baseLng;
+    const savedLoc = rider?.liveLocation;
+    const hasSavedOrigin =
+      !hasCustomOrigin && Boolean(savedLoc && isValidCoord(savedLoc.lat, savedLoc.lng));
+
+    const originLat = hasCustomOrigin
+      ? rawLat
+      : hasSavedOrigin
+        ? savedLoc!.lat
+        : store.brand.baseLat;
+    const originLng = hasCustomOrigin
+      ? rawLng
+      : hasSavedOrigin
+        ? savedLoc!.lng
+        : store.brand.baseLng;
+    const originSource: 'gps' | 'manual' | 'kitchen' =
+      hasCustomOrigin
+        ? body.originSource === 'manual'
+          ? 'manual'
+          : 'gps'
+        : hasSavedOrigin
+          ? 'gps'
+          : 'kitchen';
+
     const requestedMode: SupportedTravelMode = VALID_MODES.includes(body.travelMode)
       ? body.travelMode
       : 'TWO_WHEELER';
+
+    if (activeOrders.length === 0) {
+      return NextResponse.json(
+        {
+          orderedStops: [],
+          totalDistanceMeters: 0,
+          totalDurationSeconds: 0,
+          encodedPolyline: '',
+          travelModeUsed: requestedMode,
+          source: 'estimated_local',
+          quotaExceeded: false,
+          origin: {
+            lat: originLat,
+            lng: originLng,
+            source: originSource,
+          },
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const buildLocalFallback = (opts: { notice?: string; quotaExceeded?: boolean }) => {
+      const local = optimizeStopsNearestNeighbor(
+        { lat: originLat, lng: originLng },
+        activeOrders.map((o) => ({ orderId: o.id, lat: o.lat, lng: o.lng })),
+        {
+          travelMode: requestedMode,
+          returnTo:
+            activeOrders.length > 1
+              ? { lat: store.brand.baseLat, lng: store.brand.baseLng }
+              : undefined,
+        }
+      );
+
+      return NextResponse.json(
+        {
+          orderedStops: local.orderedStops,
+          totalDistanceMeters: local.totalDistanceMeters,
+          totalDurationSeconds: local.totalDurationSeconds,
+          encodedPolyline: local.encodedPolyline,
+          travelModeUsed: requestedMode,
+          source: 'estimated_local' as const,
+          quotaExceeded: Boolean(opts.quotaExceeded),
+          notice: opts.notice,
+          origin: {
+            lat: originLat,
+            lng: originLng,
+            source: originSource,
+          },
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    };
+
+    const apiKey = getServerRoutesApiKey();
+    if (!apiKey) {
+      return buildLocalFallback({
+        notice: 'Showing fastest estimated stop order (Google Routes API key not configured).',
+      });
+    }
+
+    const validForGoogle = activeOrders.every((o) => isValidCoord(o.lat, o.lng));
+    if (!validForGoogle) {
+      return buildLocalFallback({
+        notice: 'Some orders are missing valid map pins — showing best estimated stop order.',
+      });
+    }
 
     const makeWaypoint = (lat: number, lng: number) => ({
       location: {
@@ -157,28 +224,27 @@ export async function POST(req: Request) {
       let res = await callComputeRoutes(apiKey, buildSingleBody(modeUsed), fieldMask);
 
       if (res.quotaExceeded) {
-        return NextResponse.json(
-          { error: 'Google Maps route quota exceeded.', quotaExceeded: true },
-          { status: 429 }
-        );
+        return buildLocalFallback({
+          quotaExceeded: true,
+          notice: 'Google Routes quota reached — showing estimated direct route.',
+        });
       }
 
       if (!res.ok && modeUsed !== 'DRIVE' && res.status !== 403) {
         modeUsed = 'DRIVE';
         res = await callComputeRoutes(apiKey, buildSingleBody('DRIVE'), fieldMask);
         if (res.quotaExceeded) {
-          return NextResponse.json(
-            { error: 'Google Maps route quota exceeded.', quotaExceeded: true },
-            { status: 429 }
-          );
+          return buildLocalFallback({
+            quotaExceeded: true,
+            notice: 'Google Routes quota reached — showing estimated direct route.',
+          });
         }
       }
 
       if (!res.ok || !res.route) {
-        return NextResponse.json(
-          { error: 'Could not compute route with Google Maps Routes API.' },
-          { status: 502 }
-        );
+        return buildLocalFallback({
+          notice: 'Live traffic route unavailable — showing estimated direct route.',
+        });
       }
 
       const leg = res.route.legs?.[0];
@@ -200,10 +266,12 @@ export async function POST(req: Request) {
           totalDurationSeconds: dur,
           encodedPolyline: res.route.polyline?.encodedPolyline ?? '',
           travelModeUsed: modeUsed,
+          source: 'google_routes' as const,
+          quotaExceeded: false,
           origin: {
             lat: originLat,
             lng: originLng,
-            source: hasCustomOrigin ? 'gps' : 'kitchen',
+            source: originSource,
           },
         },
         { headers: { 'Cache-Control': 'no-store' } }
@@ -229,29 +297,28 @@ export async function POST(req: Request) {
     let res = await callComputeRoutes(apiKey, buildMultiBody(modeUsed), fieldMask);
 
     if (res.quotaExceeded) {
-      return NextResponse.json(
-        { error: 'Google Maps route quota exceeded.', quotaExceeded: true },
-        { status: 429 }
-      );
+      return buildLocalFallback({
+        quotaExceeded: true,
+        notice: 'Google Routes quota reached — showing shortest estimated stop order.',
+      });
     }
 
-    // Fallback to DRIVE only if TWO_WHEELER/BICYCLE is unavailable in this region (never retry 429/403)
+    // Retry with DRIVE when TWO_WHEELER/BICYCLE isn't available in this region
     if (!res.ok && modeUsed !== 'DRIVE' && res.status !== 403) {
       modeUsed = 'DRIVE';
       res = await callComputeRoutes(apiKey, buildMultiBody('DRIVE'), fieldMask);
       if (res.quotaExceeded) {
-        return NextResponse.json(
-          { error: 'Google Maps route quota exceeded.', quotaExceeded: true },
-          { status: 429 }
-        );
+        return buildLocalFallback({
+          quotaExceeded: true,
+          notice: 'Google Routes quota reached — showing shortest estimated stop order.',
+        });
       }
     }
 
     if (!res.ok || !res.route) {
-      return NextResponse.json(
-        { error: 'Unable to optimize delivery route right now.' },
-        { status: 502 }
-      );
+      return buildLocalFallback({
+        notice: 'Google traffic routing unavailable — showing shortest estimated stop order.',
+      });
     }
 
     const optimizedIndices =
@@ -290,10 +357,12 @@ export async function POST(req: Request) {
         totalDurationSeconds: deliveryDurationSeconds,
         encodedPolyline: res.route.polyline?.encodedPolyline ?? '',
         travelModeUsed: modeUsed,
+        source: 'google_routes' as const,
+        quotaExceeded: false,
         origin: {
           lat: originLat,
           lng: originLng,
-          source: hasCustomOrigin ? 'gps' : 'kitchen',
+          source: originSource,
         },
       },
       { headers: { 'Cache-Control': 'no-store' } }

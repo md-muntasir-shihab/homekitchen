@@ -13,8 +13,6 @@ import {
   Save,
   Search,
   Square,
-  Tag,
-  Trash2,
   Unlock,
   UtensilsCrossed,
   X,
@@ -25,8 +23,6 @@ import type {
   MealSlot,
   MealType,
   MenuItem,
-  PromoCode,
-  PromoDiscountType,
   SlotStatus,
 } from '@/lib/types';
 import type { AdminActionRunner, AdminLang } from './types';
@@ -35,7 +31,6 @@ interface SlotsZonesTabProps {
   slots: MealSlot[];
   zones: DeliveryZone[];
   menuItems: MenuItem[];
-  promoCodes?: PromoCode[];
   canEdit: boolean;
   busy: boolean;
   lang: AdminLang;
@@ -57,7 +52,6 @@ export default function SlotsZonesTab({
   slots,
   zones,
   menuItems,
-  promoCodes = [],
   canEdit,
   busy,
   lang,
@@ -95,21 +89,6 @@ export default function SlotsZonesTab({
   const [zoneFee, setZoneFee] = useState('20');
   const [zoneFreeMin, setZoneFreeMin] = useState('3');
   const [zoneActive, setZoneActive] = useState(true);
-
-  // Promo Code Modal State
-  const [promoModalOpen, setPromoModalOpen] = useState(false);
-  const [promoId, setPromoId] = useState('');
-  const [promoCode, setPromoCode] = useState('');
-  const [promoDescEn, setPromoDescEn] = useState('');
-  const [promoDescBn, setPromoDescBn] = useState('');
-  const [promoType, setPromoType] = useState<PromoDiscountType>('fixed');
-  const [promoValue, setPromoValue] = useState('30');
-  const [promoMinOrder, setPromoMinOrder] = useState('150');
-  const [promoMaxDiscount, setPromoMaxDiscount] = useState('');
-  const [promoUsageLimit, setPromoUsageLimit] = useState('');
-  const [promoExpiresAt, setPromoExpiresAt] = useState('');
-  const [promoFirstOnly, setPromoFirstOnly] = useState(false);
-  const [promoActive, setPromoActive] = useState(true);
 
   const filteredModalDishes = useMemo(() => {
     const q = dishSearch.trim().toLowerCase();
@@ -268,77 +247,6 @@ export default function SlotsZonesTab({
       lang === 'bn' ? 'ডেলিভারি জোন সেভ হয়েছে।' : 'Delivery zone saved.'
     );
     if (ok) setZoneModalOpen(false);
-  };
-
-  const openNewPromo = () => {
-    setPromoId('');
-    setPromoCode('');
-    setPromoDescEn('');
-    setPromoDescBn('');
-    setPromoType('fixed');
-    setPromoValue('30');
-    setPromoMinOrder('150');
-    setPromoMaxDiscount('');
-    setPromoUsageLimit('');
-    setPromoExpiresAt('');
-    setPromoFirstOnly(false);
-    setPromoActive(true);
-    setPromoModalOpen(true);
-  };
-
-  const openEditPromo = (p: PromoCode) => {
-    setPromoId(p.id);
-    setPromoCode(p.code);
-    setPromoDescEn(p.descriptionEn);
-    setPromoDescBn(p.descriptionBn);
-    setPromoType(p.discountType);
-    setPromoValue(String(p.discountValue));
-    setPromoMinOrder(String(p.minOrderAmount || 0));
-    setPromoMaxDiscount(p.maxDiscount ? String(p.maxDiscount) : '');
-    setPromoUsageLimit(p.usageLimit ? String(p.usageLimit) : '');
-    setPromoExpiresAt(p.expiresAt ? p.expiresAt.slice(0, 10) : '');
-    setPromoFirstOnly(Boolean(p.firstOrderOnly));
-    setPromoActive(p.active);
-    setPromoModalOpen(true);
-  };
-
-  const handleSavePromo = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const ok = await onRunAction(
-      'upsert_promo',
-      {
-        id: promoId || undefined,
-        code: promoCode.trim().toUpperCase(),
-        descriptionEn: promoDescEn.trim(),
-        descriptionBn: promoDescBn.trim(),
-        discountType: promoType,
-        discountValue: Number(promoValue) || 10,
-        minOrderAmount: Number(promoMinOrder) || 0,
-        maxDiscount: promoType === 'percent' && promoMaxDiscount ? Number(promoMaxDiscount) : null,
-        usageLimit: promoUsageLimit ? Number(promoUsageLimit) : null,
-        expiresAt: promoExpiresAt || '',
-        firstOrderOnly: promoFirstOnly,
-        active: promoActive,
-      },
-      lang === 'bn' ? 'প্রোমো কোড সেভ হয়েছে।' : `Promo code ${promoCode.trim().toUpperCase()} saved.`
-    );
-    if (ok) setPromoModalOpen(false);
-  };
-
-  const togglePromoActive = async (p: PromoCode) => {
-    await onRunAction(
-      'upsert_promo',
-      { ...p, expiresAt: p.expiresAt ? p.expiresAt.slice(0, 10) : '', active: !p.active },
-      `${p.code} ${!p.active ? 'activated' : 'paused'}.`
-    );
-  };
-
-  const handleDeletePromo = async (p: PromoCode) => {
-    await onRunAction(
-      'delete_promo',
-      { id: p.id },
-      lang === 'bn' ? `প্রোমো ${p.code} ডিলিট হয়েছে।` : `Deleted promo ${p.code}.`
-    );
   };
 
   return (
@@ -666,120 +574,6 @@ export default function SlotsZonesTab({
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Section 3: Promo Codes & Repeat-Order Discounts */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight inline-flex items-center gap-2">
-              <Tag className="w-4 h-4 text-amber-700" />
-              <span>{lang === 'bn' ? 'প্রোমো কোড ও ডিসকাউন্ট' : 'Promo Codes & Discounts'}</span>
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {lang === 'bn'
-                ? 'রিপিট অর্ডার বাড়াতে ফিক্সড বা পারসেন্টেজ ডিসকাউন্ট কোড তৈরি ও নিয়ন্ত্রণ করুন।'
-                : 'Create fixed ৳ or percentage discount codes with minimum order, expiry, and usage limits.'}
-            </p>
-          </div>
-          {canEdit && (
-            <button
-              type="button"
-              onClick={openNewPromo}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{lang === 'bn' ? 'নতুন প্রোমো' : 'Add Promo'}</span>
-            </button>
-          )}
-        </div>
-
-        {promoCodes.length === 0 ? (
-          <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">
-            {lang === 'bn'
-              ? 'এখনও কোনো প্রোমো কোড তৈরি করা হয়নি। কাস্টমারদের ছাড় দিতে "নতুন প্রোমো" বাটনে ক্লিক করুন।'
-              : 'No promo codes yet. Click "Add Promo" to offer discounts at checkout.'}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {promoCodes.map((p) => {
-              const expired = p.expiresAt ? new Date(p.expiresAt).getTime() < nowMs : false;
-              const maxed = p.usageLimit ? p.usedCount >= p.usageLimit : false;
-              const isLive = p.active && !expired && !maxed;
-              return (
-                <div
-                  key={p.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg tracking-wider">
-                        {p.code}
-                      </span>
-                      <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-                          isLive
-                            ? 'bg-emerald-50 text-emerald-800'
-                            : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        {expired ? 'Expired' : maxed ? 'Limit Hit' : p.active ? 'Live' : 'Paused'}
-                      </span>
-                    </div>
-                    <div className="text-base font-bold font-mono text-amber-800">
-                      {p.discountType === 'percent'
-                        ? `${p.discountValue}% OFF${p.maxDiscount ? ` (max ${formatTaka(p.maxDiscount)})` : ''}`
-                        : `${formatTaka(p.discountValue)} OFF`}
-                    </div>
-                    <p className={`text-xs text-slate-600 ${lang === 'bn' ? 'font-bn' : ''}`}>
-                      {lang === 'bn' ? p.descriptionBn : p.descriptionEn}
-                    </p>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono text-slate-500">
-                      <span>Min: {formatTaka(p.minOrderAmount || 0)}</span>
-                      <span>
-                        Used: {p.usedCount}
-                        {p.usageLimit ? `/${p.usageLimit}` : ''}
-                      </span>
-                      {p.firstOrderOnly && <span className="text-indigo-700 font-semibold">1st Order</span>}
-                      {p.expiresAt && <span>Exp: {p.expiresAt.slice(0, 10)}</span>}
-                    </div>
-                  </div>
-
-                  {canEdit && (
-                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void togglePromoActive(p)}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer"
-                      >
-                        {p.active ? 'Pause' : 'Activate'}
-                      </button>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditPromo(p)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleDeletePromo(p)}
-                          aria-label={`Delete ${p.code}`}
-                          className="min-h-[34px] w-8 rounded-lg border border-red-200 hover:bg-red-50 text-red-700 inline-flex items-center justify-center cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
       </section>
 
       {/* Edit / Add Meal Slot Popup Modal (with Integrated Dish Checklist) */}
@@ -1224,188 +1018,6 @@ export default function SlotsZonesTab({
                 className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold cursor-pointer"
               >
                 Save Zone
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Add / Edit Promo Code Modal */}
-      {promoModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            onClick={() => setPromoModalOpen(false)}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"
-          />
-          <form
-            onSubmit={handleSavePromo}
-            className="relative z-10 w-full sm:max-w-lg max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
-          >
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-              <h3 className="text-base font-bold text-slate-900">
-                {promoId
-                  ? lang === 'bn'
-                    ? 'প্রোমো কোড এডিট করুন'
-                    : 'Edit Promo Code'
-                  : lang === 'bn'
-                    ? 'নতুন প্রোমো কোড'
-                    : 'New Promo Code'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPromoModalOpen(false)}
-                className="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-5 overflow-y-auto space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Code *</label>
-                  <input
-                    type="text"
-                    required
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                    placeholder="KU30"
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono uppercase border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Type</label>
-                  <select
-                    value={promoType}
-                    onChange={(e) => setPromoType(e.target.value as PromoDiscountType)}
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
-                  >
-                    <option value="fixed">Fixed Taka (৳)</option>
-                    <option value="percent">Percent (%)</option>
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    {promoType === 'percent' ? 'Discount (%)' : 'Discount (৳)'} *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    max={promoType === 'percent' ? 90 : 5000}
-                    value={promoValue}
-                    onChange={(e) => setPromoValue(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Min Order (৳)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={promoMinOrder}
-                    onChange={(e) => setPromoMinOrder(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
-                  />
-                </div>
-                {promoType === 'percent' && (
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Max Cap (৳)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      placeholder="Optional"
-                      value={promoMaxDiscount}
-                      onChange={(e) => setPromoMaxDiscount(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Description (EN)</label>
-                  <input
-                    type="text"
-                    value={promoDescEn}
-                    onChange={(e) => setPromoDescEn(e.target.value)}
-                    placeholder="৳30 off lunch boxes"
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Description (BN)</label>
-                  <input
-                    type="text"
-                    value={promoDescBn}
-                    onChange={(e) => setPromoDescBn(e.target.value)}
-                    placeholder="লাঞ্চ অর্ডারে ৩০ টাকা ছাড়"
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-bn border border-slate-200 rounded-xl"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Max Uses</label>
-                  <input
-                    type="number"
-                    min={1}
-                    placeholder="Unlimited"
-                    value={promoUsageLimit}
-                    onChange={(e) => setPromoUsageLimit(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Expiry Date</label>
-                  <input
-                    type="date"
-                    value={promoExpiresAt}
-                    onChange={(e) => setPromoExpiresAt(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-base sm:text-sm font-mono border border-slate-200 rounded-xl"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <label className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={promoFirstOnly}
-                    onChange={(e) => setPromoFirstOnly(e.target.checked)}
-                    className="w-4 h-4 accent-indigo-700"
-                  />
-                  <span>First-order only</span>
-                </label>
-                <label className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={promoActive}
-                    onChange={(e) => setPromoActive(e.target.checked)}
-                    className="w-4 h-4 accent-emerald-700"
-                  />
-                  <span>Active at checkout</span>
-                </label>
-              </div>
-            </div>
-            <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPromoModalOpen(false)}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold cursor-pointer"
-              >
-                Save Promo
               </button>
             </div>
           </form>

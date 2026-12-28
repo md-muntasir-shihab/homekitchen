@@ -16,6 +16,7 @@ export interface AdminCopy {
     kitchen: string;
     customers: string;
     accounts: string;
+    setup: string;
   };
   datePresets: {
     today: string;
@@ -58,6 +59,7 @@ export const ADMIN_COPY: Record<AdminLang, AdminCopy> = {
       kitchen: 'Kitchen Batch',
       customers: 'Customers CRM',
       accounts: 'Daily Accounts',
+      setup: 'Setup & API',
     },
     datePresets: {
       today: 'Today',
@@ -114,6 +116,7 @@ export const ADMIN_COPY: Record<AdminLang, AdminCopy> = {
       kitchen: 'কিচেন ব্যাচ',
       customers: 'কাস্টমার CRM',
       accounts: 'দৈনিক হিসাব',
+      setup: 'সেটআপ ও API',
     },
     datePresets: {
       today: 'আজ',

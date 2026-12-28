@@ -1,4 +1,5 @@
 import StorefrontClient from '@/components/storefront/StorefrontClient';
+import { getBrowserMapsApiKey } from '@/lib/server/maps';
 import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import type { PublicStorePayload } from '@/lib/types';
 
@@ -18,11 +19,7 @@ export default async function HomePage() {
     serverTimeIso: new Date().toISOString(),
   };
 
-  const mapsApiKey = (
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
-    ''
-  ).trim();
+  const mapsApiKey = getBrowserMapsApiKey();
 
   return <StorefrontClient initialData={initialData} mapsApiKey={mapsApiKey} />;
 }

@@ -216,36 +216,6 @@ export interface MealSlot {
   dailyResetAt?: string;
 }
 
-export type PromoDiscountType = 'fixed' | 'percent';
-
-export interface PromoCode {
-  id: string;
-  code: string;
-  descriptionEn: string;
-  descriptionBn: string;
-  discountType: PromoDiscountType;
-  discountValue: number;
-  minOrderAmount: number;
-  maxDiscount?: number;
-  usageLimit?: number;
-  usedCount: number;
-  firstOrderOnly?: boolean;
-  expiresAt?: string;
-  active: boolean;
-  createdAt: string;
-}
-
-export interface PublicPromoSummary {
-  code: string;
-  descriptionEn: string;
-  descriptionBn: string;
-  discountType: PromoDiscountType;
-  discountValue: number;
-  minOrderAmount: number;
-  maxDiscount?: number;
-  firstOrderOnly?: boolean;
-}
-
 export interface PieceVariant {
   pieces: number;
   labelEn: string;
@@ -338,7 +308,6 @@ export interface OrderRecord {
   totalBoxes: number;
   subtotal: number;
   discountAmount?: number;
-  promoCode?: string;
   packagingFee: number;
   deliveryFee: number;
   freeDeliveryApplied: boolean;
@@ -472,8 +441,8 @@ export interface AuditLogEntry {
     | 'brand'
     | 'staff'
     | 'expense'
-    | 'promo'
-    | 'backup';
+    | 'backup'
+    | 'integrations';
   targetId: string;
   details: string;
   createdAt: string;
@@ -502,14 +471,29 @@ export interface StoreState {
   riderActivityLogs: RiderActivityLog[];
   staffUsers: StaffUser[];
   expenses: DailyExpense[];
-  promoCodes: PromoCode[];
   notifications: AdminNotification[];
   auditLogs: AuditLogEntry[];
   historicalMetrics: HistoricalDayMetric[];
   usedTrxIds: Record<string, { orderId: string; boxToken: string; placedAt: string; amount: number }>;
   processedClientActions: string[];
+  integrations?: IntegrationsConfig;
   schemaVersion?: number;
   version: number;
+}
+
+export interface EncryptedSecretEnvelope {
+  v: 1;
+  iv: string;
+  tag: string;
+  data: string;
+}
+
+export interface IntegrationsConfig {
+  browserMapsApiKey?: string;
+  serverRoutesApiKeyEnc?: EncryptedSecretEnvelope;
+  serverRoutesKeyHint?: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface PublicOrderTrackPayload {
@@ -530,7 +514,6 @@ export interface PublicOrderTrackPayload {
     totalBoxes: number;
     subtotal: number;
     discountAmount?: number;
-    promoCode?: string;
     packagingFee: number;
     deliveryFee: number;
     freeDeliveryApplied: boolean;
@@ -578,7 +561,6 @@ export interface PublicStorePayload {
   slots: MealSlot[];
   categories: MenuCategoryConfig[];
   menuItems: MenuItem[];
-  activePromos?: PublicPromoSummary[];
   serverTimeIso: string;
 }
 

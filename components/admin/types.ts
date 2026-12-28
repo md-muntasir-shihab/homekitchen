@@ -11,7 +11,6 @@ import type {
   MenuCategoryConfig,
   MenuItem,
   OrderRecord,
-  PromoCode,
   RiderAccount,
   RiderActivityLog,
   RiderSettlementRecord,
@@ -42,7 +41,6 @@ export interface AdminStatePayload {
   riderActivityLogs: RiderActivityLog[];
   staffUsers: Omit<StaffUser, 'passwordHash'>[];
   expenses: DailyExpense[];
-  promoCodes?: PromoCode[];
   notifications: AdminNotification[];
   auditLogs: AuditLogEntry[];
   historicalMetrics: HistoricalDayMetric[];

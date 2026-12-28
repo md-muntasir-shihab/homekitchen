@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Bell,
   BellOff,
@@ -16,6 +17,7 @@ import {
   Menu,
   Palette,
   RefreshCw,
+  Settings,
   ShoppingBag,
   Users,
   UtensilsCrossed,
@@ -42,6 +44,7 @@ import CustomersCrmTab from './CustomersCrmTab';
 import DailyAccountsTab from './DailyAccountsTab';
 import CustomerProfileModal from './CustomerProfileModal';
 import RiderProfileModal from './RiderProfileModal';
+import SetupIntegrationsTab from './SetupIntegrationsTab';
 import type { AdminActionRunner, AdminLang, AdminStatePayload, AdminUserSession } from './types';
 
 type AdminTabId =
@@ -51,7 +54,8 @@ type AdminTabId =
   | 'slots_zones'
   | 'kitchen'
   | 'customers'
-  | 'accounts';
+  | 'accounts'
+  | 'setup';
 
 const ADMIN_ALERTS_STORAGE_KEY = 'ghoroa_admin_alerts_v1';
 const adminAlertsListeners = new Set<() => void>();
@@ -90,6 +94,7 @@ function setAdminAlertsStorage(enabled: boolean) {
 }
 
 export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }) {
+  const router = useRouter();
   // Keep Bearer token strictly in React memory (never persisted to localStorage)
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AdminUserSession | null>(null);
@@ -362,6 +367,9 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
     { id: 'customers', label: t.tabs.customers, icon: <Users className="w-4 h-4" /> },
     { id: 'accounts', label: t.tabs.accounts, icon: <Wallet className="w-4 h-4" /> },
     { id: 'hero_brand', label: t.tabs.hero_brand, icon: <Palette className="w-4 h-4" /> },
+    ...(user.role === 'owner'
+      ? [{ id: 'setup' as const, label: t.tabs.setup, icon: <Settings className="w-4 h-4" /> }]
+      : []),
   ];
 
   const selectedCustomer =
@@ -707,7 +715,6 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
                   slots={state.slots}
                   zones={state.zones}
                   menuItems={state.menuItems}
-                  promoCodes={state.promoCodes || []}
                   canEdit={canManage}
                   busy={busy}
                   lang={lang}
@@ -764,6 +771,18 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
                   onStateRestored={(next) => setState(next)}
                 />
               )}
+              {activeTab === 'setup' && user.role === 'owner' && (
+                <SetupIntegrationsTab
+                  authToken={token}
+                  mapsApiKey={mapsApiKey}
+                  lang={lang}
+                  onJumpToTab={(tab) => selectTab(tab)}
+                  onSetupChanged={() => {
+                    void fetchState(token);
+                    router.refresh();
+                  }}
+                />
+              )}
             </>
           )}
         </main>
@@ -809,7 +828,7 @@ export default function AdminClient({ mapsApiKey = '' }: { mapsApiKey?: string }
             type="button"
             onClick={() => setMobileNavOpen(true)}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
-              ['slots_zones', 'customers', 'hero_brand'].includes(activeTab)
+              ['slots_zones', 'customers', 'hero_brand', 'setup'].includes(activeTab)
                 ? 'text-amber-800'
                 : 'text-slate-500'
             }`}

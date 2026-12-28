@@ -1,4 +1,5 @@
 import React from 'react';
+import { getBrowserMapsApiKey } from '@/lib/server/maps';
 import { getStore, ensureStoreLoaded } from '@/lib/server/store';
 import OrderTrackClient from '@/components/track/OrderTrackClient';
 
@@ -12,10 +13,7 @@ export default async function TrackOrderPage({
   const sp = await searchParams;
   await ensureStoreLoaded();
   const store = getStore();
-  const mapsApiKey =
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.GOOGLE_MAPS_API_KEY ||
-    '';
+  const mapsApiKey = getBrowserMapsApiKey();
 
   return (
     <OrderTrackClient

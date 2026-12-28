@@ -78,14 +78,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const promoCodeInput = body.promoCode ? String(body.promoCode).trim().toUpperCase().slice(0, 32) : undefined;
     const pricing = computeOrderPricingServer(
       store,
       slotId,
       zoneCode,
       customerPhone,
-      selections,
-      promoCodeInput
+      selections
     );
     if (!pricing.ok) {
       return NextResponse.json({ error: pricing.error }, { status: pricing.status });
@@ -226,8 +224,6 @@ export async function POST(req: Request) {
       items: pricing.items,
       totalBoxes: pricing.totalBoxes,
       subtotal: pricing.subtotal,
-      discountAmount: pricing.discountAmount > 0 ? pricing.discountAmount : undefined,
-      promoCode: pricing.promoCode,
       packagingFee: pricing.packagingFee,
       deliveryFee: pricing.deliveryFee,
       freeDeliveryApplied: pricing.freeDeliveryApplied,
@@ -247,13 +243,6 @@ export async function POST(req: Request) {
     };
 
     store.orders.unshift(order);
-
-    if (pricing.promoId && Array.isArray(store.promoCodes)) {
-      const promoRef = store.promoCodes.find((p) => p.id === pricing.promoId);
-      if (promoRef) {
-        promoRef.usedCount = (promoRef.usedCount || 0) + 1;
-      }
-    }
 
     if (hasMfsAdvance) {
       store.usedTrxIds[mfsTrxId] = {

@@ -109,7 +109,6 @@ export function sanitizeStoreForAdmin(store: StoreState) {
     riderActivityLogs: store.riderActivityLogs,
     staffUsers: store.staffUsers.map(({ passwordHash: _ph, ...rest }) => rest),
     expenses: store.expenses,
-    promoCodes: store.promoCodes || [],
     notifications: store.notifications,
     auditLogs: store.auditLogs,
     historicalMetrics: store.historicalMetrics,

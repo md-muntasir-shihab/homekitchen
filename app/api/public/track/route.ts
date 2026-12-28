@@ -124,7 +124,6 @@ export async function GET(req: Request) {
         totalBoxes: order.totalBoxes,
         subtotal: order.subtotal,
         discountAmount: order.discountAmount,
-        promoCode: order.promoCode,
         packagingFee: order.packagingFee,
         deliveryFee: order.deliveryFee,
         freeDeliveryApplied: order.freeDeliveryApplied,

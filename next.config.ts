@@ -30,11 +30,12 @@ const nextConfig: NextConfig = {
     const isProd = process.env.NODE_ENV === 'production';
     const csp = [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"} https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com`,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com",
+      `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"} blob: https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com`,
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com https://*.gstatic.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://*.supabase.co wss://*.supabase.co",
+      "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.supabase.co wss://*.supabase.co",
+      "frame-src 'self' https://www.google.com https://maps.google.com",
       "worker-src 'self' blob:",
       "manifest-src 'self'",
       "object-src 'none'",

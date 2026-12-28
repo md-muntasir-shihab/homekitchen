@@ -29,8 +29,6 @@ import type {
   MenuUnitType,
   OrderStatus,
   PaymentStatus,
-  PromoCode,
-  PromoDiscountType,
   RiceModifier,
   RiskLevel,
   SettlementPaymentMethod,
@@ -891,7 +889,7 @@ export async function POST(req: Request) {
             }
           }
 
-          // Re-reserve slot capacity and promo usage if restoring a cancelled/rejected order to active
+          // Re-reserve slot capacity if restoring a cancelled/rejected order to active
           if (wasInactive && !isNowInactive) {
             const slot = store.slots.find((s) => s.id === order.slotId);
             if (slot) {
@@ -899,12 +897,6 @@ export async function POST(req: Request) {
               if (slot.bookedPlates >= slot.maxCapacity && slot.status === 'open') {
                 slot.status = 'closed';
               }
-            }
-            if (order.promoCode && Array.isArray(store.promoCodes)) {
-              const promoRef = store.promoCodes.find(
-                (p) => p.code.toUpperCase() === order.promoCode!.toUpperCase()
-              );
-              if (promoRef) promoRef.usedCount = (promoRef.usedCount || 0) + 1;
             }
           }
 
@@ -988,12 +980,6 @@ export async function POST(req: Request) {
               order.refundStatus === 'none'
             ) {
               order.refundStatus = 'refund_due';
-            }
-            if (order.promoCode && Array.isArray(store.promoCodes)) {
-              const promoRef = store.promoCodes.find(
-                (p) => p.code.toUpperCase() === order.promoCode!.toUpperCase()
-              );
-              if (promoRef) promoRef.usedCount = Math.max(0, (promoRef.usedCount || 0) - 1);
             }
             if (order.assignedRiderId && order.assignedRiderName) {
               pushRiderActivity(store, {
@@ -1496,109 +1482,6 @@ export async function POST(req: Request) {
         const id = String(payload.id || '');
         store.expenses = store.expenses.filter((e) => e.id !== id);
         await persistStore('expense_updated');
-        return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
-      }
-
-      case 'upsert_promo': {
-        if (!isOwnerOrManager) {
-          return NextResponse.json({ error: 'Only Owner or Manager can manage promo codes.' }, { status: 403 });
-        }
-        if (!Array.isArray(store.promoCodes)) store.promoCodes = [];
-        const id = String(payload.id || '').trim();
-        const code = String(payload.code || '')
-          .trim()
-          .toUpperCase()
-          .replace(/[^A-Z0-9_-]/g, '')
-          .slice(0, 24);
-        if (!code || code.length < 3) {
-          return NextResponse.json(
-            { error: 'Promo code must be at least 3 letters/numbers.' },
-            { status: 400 }
-          );
-        }
-        const duplicate = store.promoCodes.find(
-          (p) => p.code.toUpperCase() === code && p.id !== id
-        );
-        if (duplicate) {
-          return NextResponse.json(
-            { error: `Promo code "${code}" already exists.` },
-            { status: 409 }
-          );
-        }
-        const discountType: PromoDiscountType =
-          payload.discountType === 'percent' ? 'percent' : 'fixed';
-        const rawVal = Math.max(1, parseBanglaInt(payload.discountValue, 20));
-        const discountValue = discountType === 'percent' ? Math.min(90, rawVal) : rawVal;
-        const minOrderAmount = Math.max(0, parseBanglaInt(payload.minOrderAmount, 0));
-        const maxDiscount =
-          payload.maxDiscount !== '' && payload.maxDiscount !== null && payload.maxDiscount !== undefined
-            ? Math.max(1, parseBanglaInt(payload.maxDiscount, 0))
-            : undefined;
-        const usageLimit =
-          payload.usageLimit !== '' && payload.usageLimit !== null && payload.usageLimit !== undefined
-            ? Math.max(1, parseBanglaInt(payload.usageLimit, 0))
-            : undefined;
-        const expiresAt =
-          typeof payload.expiresAt === 'string' && payload.expiresAt.trim()
-            ? new Date(
-                payload.expiresAt.length === 10
-                  ? `${payload.expiresAt}T23:59:59+06:00`
-                  : payload.expiresAt
-              ).toISOString()
-            : undefined;
-        const existingIdx = id ? store.promoCodes.findIndex((p) => p.id === id) : -1;
-        const existing = existingIdx >= 0 ? store.promoCodes[existingIdx] : null;
-        const promo: PromoCode = {
-          id: existing ? existing.id : `promo-${crypto.randomBytes(3).toString('hex')}`,
-          code,
-          descriptionEn: String(payload.descriptionEn || '').trim().slice(0, 120) || (discountType === 'percent' ? `${discountValue}% off orders` : `৳${discountValue} off orders`),
-          descriptionBn: String(payload.descriptionBn || '').trim().slice(0, 120) || (discountType === 'percent' ? `${discountValue}% ছাড়` : `৳${discountValue} ছাড়`),
-          discountType,
-          discountValue,
-          minOrderAmount,
-          maxDiscount: discountType === 'percent' ? maxDiscount : undefined,
-          usageLimit,
-          usedCount: existing?.usedCount || 0,
-          firstOrderOnly: Boolean(payload.firstOrderOnly),
-          expiresAt: expiresAt && !Number.isNaN(new Date(expiresAt).getTime()) ? expiresAt : undefined,
-          active: payload.active !== false,
-          createdAt: existing?.createdAt || new Date().toISOString(),
-        };
-        if (existingIdx >= 0) {
-          store.promoCodes[existingIdx] = promo;
-        } else {
-          store.promoCodes.unshift(promo);
-        }
-        pushAuditLog(store, {
-          actorName: actor.name,
-          actorRole: actor.role,
-          action: existing ? 'UPDATE_PROMO' : 'CREATE_PROMO',
-          targetType: 'promo',
-          targetId: promo.code,
-          details: `${existing ? 'Updated' : 'Created'} promo ${promo.code} (${promo.discountType === 'percent' ? `${promo.discountValue}%` : `৳${promo.discountValue}`}, min ৳${promo.minOrderAmount}).`,
-        });
-        await persistStore('promo_updated');
-        return NextResponse.json({ state: sanitizeStoreForAdmin(store), promo });
-      }
-
-      case 'delete_promo': {
-        if (!isOwnerOrManager) {
-          return NextResponse.json({ error: 'Only Owner or Manager can delete promo codes.' }, { status: 403 });
-        }
-        const id = String(payload.id || '');
-        const existing = (store.promoCodes || []).find((p) => p.id === id);
-        store.promoCodes = (store.promoCodes || []).filter((p) => p.id !== id);
-        if (existing) {
-          pushAuditLog(store, {
-            actorName: actor.name,
-            actorRole: actor.role,
-            action: 'DELETE_PROMO',
-            targetType: 'promo',
-            targetId: existing.code,
-            details: `Deleted promo code ${existing.code}.`,
-          });
-        }
-        await persistStore('promo_updated');
         return NextResponse.json({ state: sanitizeStoreForAdmin(store) });
       }
 

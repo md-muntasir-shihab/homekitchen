@@ -1093,8 +1093,8 @@ export default function HeroBrandTab({
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {lang === 'bn'
-              ? 'সব অর্ডার, মেনু, কাস্টমার, প্রোমো ও হিসাব এক ক্লিকে ব্যাকআপ নিন বা পুরোনো ফাইল রিস্টোর করুন।'
-              : 'Download a full snapshot of orders, menu, customers, promos, and accounts or safely restore an earlier JSON file.'}
+              ? 'সব অর্ডার, মেনু, কাস্টমার ও হিসাব এক ক্লিকে ব্যাকআপ নিন বা পুরোনো ফাইল রিস্টোর করুন।'
+              : 'Download a full snapshot of orders, menu, customers, and accounts or safely restore an earlier JSON file.'}
           </p>
         </div>
 
